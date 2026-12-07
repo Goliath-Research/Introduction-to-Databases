@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.26.1"
+__generated_with = "0.23.9"
 app = marimo.App(width="medium", app_title="Module 1: Data Fundamentals")
 
 
@@ -215,7 +215,8 @@ def _(mo):
 @app.cell
 def _(mo, sqlite3, transfer_form):
     _cfg = transfer_form.value or {"amount": 300, "simulate_failure": False}
-    _amount = int(_cfg["amount"])
+    _raw_amount = _cfg["amount"]
+    _amount = int(_raw_amount) if isinstance(_raw_amount, (int, float)) else 300
     _fail = bool(_cfg["simulate_failure"])
 
     _conn = sqlite3.connect(":memory:", isolation_level=None)
@@ -270,12 +271,12 @@ def _(mo):
         mo.md("### How Durability Works: Write-Ahead Logging (WAL)"),
         mo.mermaid(
             """
-flowchart LR
+    flowchart LR
     tx["Transaction Writes"] --> wal["Append to Write-Ahead Log (WAL)"]
     wal --> commit{"COMMIT Flushed\\nto Disk?"}
     commit -- "Yes" --> cp["Checkpoint:\\nApply to Main DB Pages"]
     commit -- "No (Crash)" --> rec["Startup Recovery:\\nDiscard Uncommitted Entries"]
-"""
+    """
         ),
     ])
     return
