@@ -42,6 +42,7 @@ def _(mo):
 def _(json, mo, sqlite3):
     from dataclasses import asdict, dataclass
 
+
     @dataclass
     class SampleLine:
         sku: str
