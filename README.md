@@ -1,4 +1,3 @@
-# *Relational Databases with Python*
 # Introduction to Databases: Choosing the Right Database
 
 **Institution:** Goliath Research Academy  
@@ -10,15 +9,15 @@
 
 ## 1. Course Overview & Pedagogical Philosophy
 
-This 10-module, low-coding concept survey teaches learners how to evaluate, compare, and select the right database paradigm for real engineering and data workloads. Before diving into deep implementation in the hands-on **Relational Databases with Python** track (covering SQLite, PostgreSQL, DuckDB, SQLAlchemy, and Exograph), learners explore why databases exist beyond spreadsheets and flat files, practice foundational read-only SQL in SQLite, tour the major relational and NoSQL engines, compare transactional (OLTP) and analytical (OLAP) architectures, explore real-time, time-series, vector/AI, and serverless cloud databases, and review security, privacy, and compliance essentials.
+This 10-module, low-coding practical guide teaches learners how to evaluate, compare, and select the right database paradigm for real engineering and data workloads. Designed as a standalone course—and as an optional gateway before diving deep into the **Relational Databases with Python** track (covering SQLite, PostgreSQL, DuckDB, SQLAlchemy, and Exograph)—learners explore why databases exist beyond spreadsheets and flat files, practice foundational read-only SQL in SQLite, tour the major relational and NoSQL engines, compare transactional (OLTP) and analytical (OLAP) architectures, explore real-time, time-series, vector/AI, and serverless cloud databases, and review security, privacy, and compliance essentials.
 
 ```mermaid
 flowchart LR
-    survey["Course 0: Introduction to Databases\n(Concept Survey · ~8–12 hrs)"]
+    intro["Introduction to Databases\n(Standalone Practical Guide · ~8–12 hrs)"]
     sqlite["Course 1: SQLite with Python\n(Relational Foundations)"]
     postgres["Course 2: PostgreSQL with Python\n(DuckDB 2.0 & SQLAlchemy 2.0)"]
     exograph["Course 3: Exograph with PostgreSQL\n(Semantic Modeling & MCP)"]
-    survey --> sqlite --> postgres --> exograph
+    intro -. "Optional deep dive" .-> sqlite --> postgres --> exograph
 ```
 
 ### Design Principles
@@ -119,11 +118,10 @@ All notebooks run offline without external databases, accounts, or API keys.
 
 ---
 
-## 5. Course Series & Follow-On Courses
+## 5. Follow-On Track: *Relational Databases with Python*
 
-This survey leads directly into the hands-on **Relational Databases with Python** track (covering SQLite, PostgreSQL, DuckDB, SQLAlchemy, and Exograph). The track's catalog of standalone courses lives in [Relational-Databases](https://github.com/Goliath-Research/Relational-Databases). Each course can be taken on its own; the numbering below is the suggested order.
+**Introduction to Databases** stands on its own and can be cloned and completed independently. Learners who want a deep hands-on specialization in relational databases can continue to the separate [**Relational Databases with Python**](https://github.com/Goliath-Research/Relational-Databases) track (each course repository also stands alone):
 
-0. **Introduction to Databases: Choosing the Right Database** — this repository
 1. [SQLite with Python: Relational Database Foundations](https://github.com/Goliath-Research/SQLite-with-Python)
 2. [PostgreSQL with Python: Advanced Relational Databases](https://github.com/Goliath-Research/PostgreSQL-with-Python)
 3. [Exograph with PostgreSQL: Semantic Modeling & MCP](https://github.com/Goliath-Research/Exograph-with-PostgreSQL)
