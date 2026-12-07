@@ -1,0 +1,165 @@
+import marimo
+
+__generated_with = "0.26.1"
+app = marimo.App(width="medium", app_title="Module 5: Real-Time & Time-Series")
+
+
+@app.cell
+def _():
+    import sqlite3
+
+    import marimo as mo
+    import numpy as np
+
+    return mo, np, sqlite3
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    # Module 5: Real-Time and Time-Series Databases
+    **Goliath Research Academy — Introduction to Databases**
+
+    ### Learning Objectives
+    1. Contrast real-time state sync (**Firebase Realtime Database**) with time-series engines (**InfluxDB**, **TimescaleDB**).
+    2. Understand **in-memory/streaming** telemetry pipelines and **IoT** ingestion patterns.
+    3. Explore time-bucket **downsampling** and threshold alerting over synthetic sensor ticks.
+    """)
+    return
+
+
+@app.cell
+def _(np, sqlite3):
+    # Generate 240 synthetic 1-minute readings across two devices deterministically
+    _rng = np.random.default_rng(42)
+    _minutes = np.arange(240)
+    _base_a = 22.0 + 1.5 * np.sin(_minutes / 20.0) + _rng.normal(0, 0.25, size=240)
+    _base_b = 26.0 + 1.2 * np.cos(_minutes / 18.0) + _rng.normal(0, 0.35, size=240)
+    # Inject two synthetic thermal spikes
+    _base_a[95] = 31.8
+    _base_b[180] = 33.4
+
+    telemetry_conn = sqlite3.connect(":memory:")
+    telemetry_conn.row_factory = sqlite3.Row
+    telemetry_conn.execute(
+        """
+        CREATE TABLE sensor_ticks (
+            minute_idx INTEGER NOT NULL,
+            device_id TEXT NOT NULL,
+            temp_c REAL NOT NULL,
+            PRIMARY KEY (device_id, minute_idx)
+        );
+        """
+    )
+    _rows = []
+    for _m in range(240):
+        _rows.append((int(_m), "sensor-lab-01", round(float(_base_a[_m]), 2)))
+        _rows.append((int(_m), "sensor-lab-02", round(float(_base_b[_m]), 2)))
+    telemetry_conn.executemany("INSERT INTO sensor_ticks VALUES (?, ?, ?);", _rows)
+    telemetry_conn.commit()
+    return (telemetry_conn,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 5.1 Interactive Telemetry Downsampling & Spike Detector
+
+    Time-series stores compress raw per-second or per-minute ticks into rollup buckets (`5m`, `15m`, `60m`) so dashboards load instantly while keeping anomaly `MAX` spikes visible. Adjust the controls below:
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    bucket_minutes = mo.ui.dropdown(
+        options={"5 minutes": 5, "15 minutes": 15, "60 minutes": 60},
+        value="15 minutes",
+        label="Downsample rollup window",
+    )
+    spike_threshold = mo.ui.slider(
+        start=25.0,
+        stop=33.0,
+        step=0.5,
+        value=29.0,
+        label="Alert threshold (°C)",
+        show_value=True,
+    )
+    mo.hstack([bucket_minutes, spike_threshold], justify="start", gap=2)
+    return bucket_minutes, spike_threshold
+
+
+@app.cell
+def _(bucket_minutes, mo, spike_threshold, telemetry_conn):
+    _win = int(bucket_minutes.value)
+    _thresh = float(spike_threshold.value)
+
+    _rollups = [
+        dict(r)
+        for r in telemetry_conn.execute(
+            """
+            SELECT device_id,
+                   (minute_idx / ?) * ? AS bucket_start_min,
+                   COUNT(*) AS samples,
+                   ROUND(MIN(temp_c), 2) AS min_c,
+                   ROUND(AVG(temp_c), 2) AS avg_c,
+                   ROUND(MAX(temp_c), 2) AS max_c
+            FROM sensor_ticks
+            GROUP BY device_id, bucket_start_min
+            ORDER BY device_id, bucket_start_min
+            LIMIT 16;
+            """,
+            (_win, _win),
+        ).fetchall()
+    ]
+
+    _alerts = [
+        dict(r)
+        for r in telemetry_conn.execute(
+            """
+            SELECT device_id, minute_idx, temp_c
+            FROM sensor_ticks
+            WHERE temp_c >= ?
+            ORDER BY temp_c DESC, minute_idx;
+            """,
+            (_thresh,),
+        ).fetchall()
+    ]
+
+    mo.vstack([
+        mo.callout(
+            mo.md(
+                f"Detected **{len(_alerts)} synthetic reading(s)** at or above `{_thresh:.1f} °C` across 480 total ticks."
+            ),
+            kind="warn" if _alerts else "success",
+        ),
+        mo.md("### Threshold Alerts"),
+        mo.ui.table(_alerts, selection=None) if _alerts else mo.md("No ticks above threshold."),
+        mo.md(f"### Downsampled `{_win}-Minute` Buckets (first 16 rows)"),
+        mo.ui.table(_rollups, selection=None),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 5.2 Real-Time & Time-Series Landscape
+
+    | Engine | Category | Core Strength | Watch-Out |
+    | --- | --- | --- | --- |
+    | **Firebase Realtime Database** | Real-time JSON state sync | Instant push listeners + offline mobile sync | Weak analytical aggregations & ad-hoc joins |
+    | **InfluxDB** | Purpose-built time-series | Fast metric ingestion + built-in retention policies | High tag cardinality increases memory pressure |
+    | **TimescaleDB** | PostgreSQL extension | Hypertable time chunks + full SQL & joins | Single-node scaling limits vs. specialized clusters |
+    | **Redis (Streams / Pub-Sub)** | In-memory cache & stream | Sub-millisecond reads and ephemeral messaging | RAM cost for large multi-year history |
+
+    ---
+    ### TODO: Optional Deeper Explorations
+    - **TODO:** Compare continuous aggregates in TimescaleDB with periodic batch rollups in standard PostgreSQL.
+    - **Next Module:** Open `6 - Analytical Databases/06_analytical_databases.py`.
+    """)
+    return
+
+
+if __name__ == "__main__":
+    app.run()

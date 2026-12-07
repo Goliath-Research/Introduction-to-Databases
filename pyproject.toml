@@ -1,0 +1,27 @@
+[project]
+name = "introduction-to-databases"
+version = "0.1.0"
+description = "Introduction to Databases: Choosing the Right Database — Goliath Research Academy"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = [
+    "marimo>=0.11.0",
+    "duckdb>=1.1.0",
+    "numpy>=1.26.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# Marimo cells intentionally end with display expressions (B018) and `return` statements (PLR1711).
+ignore = ["B018", "PLR1711"]
