@@ -8,11 +8,10 @@ app = marimo.App(width="medium", app_title="Module 4: Object-Oriented & Multi-Mo
 def _():
     import json
     import sqlite3
-    from dataclasses import asdict, dataclass
 
     import marimo as mo
 
-    return asdict, dataclass, json, mo, sqlite3
+    return json, mo, sqlite3
 
 
 @app.cell(hide_code=True)
@@ -40,7 +39,9 @@ def _(mo):
 
 
 @app.cell
-def _(asdict, dataclass, json, mo, sqlite3):
+def _(json, mo, sqlite3):
+    from dataclasses import asdict, dataclass
+
     @dataclass
     class SampleLine:
         sku: str
