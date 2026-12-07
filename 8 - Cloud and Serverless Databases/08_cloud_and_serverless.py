@@ -1,7 +1,10 @@
 import marimo
 
-__generated_with = "0.26.1"
-app = marimo.App(width="medium", app_title="Module 8: Cloud & Serverless Databases")
+__generated_with = "0.23.9"
+app = marimo.App(
+    width="medium",
+    app_title="Module 8: Cloud & Serverless Databases",
+)
 
 
 @app.cell
