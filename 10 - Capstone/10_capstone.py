@@ -24,6 +24,30 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
+    mo.vstack([
+        mo.md("## Database Selection Flowchart"),
+        mo.mermaid(
+            """
+flowchart TD
+    start["Identify Primary Workload"] --> shape{"Core Access Pattern?"}
+    shape -- "ACID Transactions & Joins" --> scale{"Single-Node / Embedded?"}
+    scale -- "Yes" --> sqlite["SQLite"]
+    scale -- "No (Shared Multi-User)" --> pg["PostgreSQL (Multi-Model Default:\\nTables + JSONB + tsvector + pgvector)"]
+    shape -- "Timestamped Sensor / Metric Streams" --> ts["TimescaleDB / InfluxDB\\n(+ Cold Parquet Archive)"]
+    shape -- "Large-Scale Columnar BI / OLAP" --> olap["DuckDB + Parquet\\n/ Snowflake / BigQuery"]
+    shape -- "Sub-ms Cache / Key-Value Lookup" --> kv["Redis / DynamoDB"]
+    shape -- "Multi-Hop Graph Traversals" --> graph["Neo4j"]
+    shape -- "Semantic / RAG Vector Search" --> vec{"Need Relational RBAC\\nin Same DB?"}
+    vec -- "Yes" --> pgvec["PostgreSQL + pgvector"]
+    vec -- "No (Billion-Scale / SaaS)" --> vdb["Pinecone / Milvus"]
+"""
+        ),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
     mo.md(r"""
     ## 10.1 Four-Scenario Decision Workbook
     """)

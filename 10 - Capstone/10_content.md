@@ -30,6 +30,21 @@ By the end of this module, you will be able to:
 
 ### 10.1 Selection checklist
 
+```mermaid
+flowchart TD
+    start["Identify Primary Workload"] --> shape{"Core Access Pattern?"}
+    shape -- "ACID Transactions & Joins" --> scale{"Single-Node / Embedded?"}
+    scale -- "Yes" --> sqlite["SQLite"]
+    scale -- "No (Shared Multi-User)" --> pg["PostgreSQL (Multi-Model Default:\nTables + JSONB + tsvector + pgvector)"]
+    shape -- "Timestamped Sensor / Metric Streams" --> ts["TimescaleDB / InfluxDB\n(+ Cold Parquet Archive)"]
+    shape -- "Large-Scale Columnar BI / OLAP" --> olap["DuckDB + Parquet\n/ Snowflake / BigQuery"]
+    shape -- "Sub-ms Cache / Key-Value Lookup" --> kv["Redis / DynamoDB"]
+    shape -- "Multi-Hop Graph Traversals" --> graph["Neo4j"]
+    shape -- "Semantic / RAG Vector Search" --> vec{"Need Relational RBAC\nin Same DB?"}
+    vec -- "Yes" --> pgvec["PostgreSQL + pgvector"]
+    vec -- "No (Billion-Scale / SaaS)" --> vdb["Pinecone / Milvus"]
+```
+
 For each scenario, justify six decisions:
 1. **Primary Database & Paradigm:** Which family and engine fits the core access pattern?
 2. **Supporting Store (only if genuinely needed):** E.g., Redis cache, Parquet cold archive, or keeping everything inside multi-model PostgreSQL to avoid operational sprawl.

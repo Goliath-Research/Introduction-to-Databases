@@ -266,6 +266,23 @@ def _(mo, sqlite3, transfer_form):
 
 @app.cell(hide_code=True)
 def _(mo):
+    mo.vstack([
+        mo.md("### How Durability Works: Write-Ahead Logging (WAL)"),
+        mo.mermaid(
+            """
+flowchart LR
+    tx["Transaction Writes"] --> wal["Append to Write-Ahead Log (WAL)"]
+    wal --> commit{"COMMIT Flushed\\nto Disk?"}
+    commit -- "Yes" --> cp["Checkpoint:\\nApply to Main DB Pages"]
+    commit -- "No (Crash)" --> rec["Startup Recovery:\\nDiscard Uncommitted Entries"]
+"""
+        ),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
     mo.md(r"""
     ## 1.4 Benchmark: CSV Linear Scan vs. Indexed SQLite Lookup
 

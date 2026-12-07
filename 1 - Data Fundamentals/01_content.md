@@ -73,4 +73,12 @@ Modern databases like SQLite and PostgreSQL use **Write-Ahead Logging (WAL)** so
 2. Each committed transaction ends with a durable commit record on disk.
 3. If power fails mid-operation, startup recovery replays only committed transactions and discards uncommitted ones, then periodic **checkpoints** fold log pages cleanly back into the main database file.
 
+```mermaid
+flowchart LR
+    tx["Transaction Writes"] --> wal["Append to Write-Ahead Log (WAL)"]
+    wal --> commit{"COMMIT Flushed\nto Disk?"}
+    commit -- "Yes" --> cp["Checkpoint:\nApply to Main DB Pages"]
+    commit -- "No (Crash)" --> rec["Startup Recovery:\nDiscard Uncommitted Entries"]
+```
+
 **Next Step:** Open `2 - Relational Databases/02_relational_databases.py` to explore relational tables, keys, engines, and hands-on read-only SQL.
