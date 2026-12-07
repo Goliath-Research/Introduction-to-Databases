@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `02_relational_databases.py`  
-**Estimated Effort:** 4.0 hours (~2.0 hours concepts + ~2.0 hours read-only SQL lab)
+**Estimated Effort:** 2.0 hours (~0.75 hours concepts + ~1.25 hours read-only SQL lab)
 
 ## Overview & Learning Objectives
 
@@ -23,7 +23,7 @@ By the end of this module, you will be able to:
 | 2.2 | Tour of major relational engines (Oracle, SQL Server, MySQL/MariaDB, PostgreSQL, SQLite, Sybase) |
 | 2.3 | Read-only SQL Lab: Selecting, filtering, sorting, and NULL logic |
 | 2.4 | Read-only SQL Lab: Aggregations (`GROUP BY` / `HAVING`) and `JOIN`s |
-| 2.5 | TODO / Bridge to *SQLite with Python* |
+| 2.5 | Next steps & bridge to *SQLite with Python* |
 
 ---
 
@@ -55,7 +55,7 @@ erDiagram
 - **Oracle Database:** Long-standing enterprise RDBMS powering high-volume mission-critical banking, ERP, and telecommunications systems with deep partitioning and clustering capabilities.
 - **Sybase (Historical Lineage):** Pioneered commercial client/server SQL databases in the late 1980s; Microsoft originally licensed Sybase SQL Server code for early Windows NT SQL Server before the two codebases diverged into Microsoft SQL Server and SAP Sybase ASE.
 
-### 2.3–2.4 Read-only SQL Lab (~2 hours)
+### 2.3–2.4 Read-only SQL Lab (~1.25 hours)
 
 In `02_relational_databases.py`, every SQL cell runs against a fresh in-memory SQLite database protected by `PRAGMA query_only = ON` so you can experiment freely without modifying any files:
 1. **Lesson 1 (`SELECT`, expressions, `DISTINCT`):** Project specific columns, compute `quantity * unit_price_cents`, and remove duplicate display combinations.
@@ -65,7 +65,7 @@ In `02_relational_databases.py`, every SQL cell runs against a fresh in-memory S
 
 ---
 
-## 2.5 TODO: Deeper Material & Next Steps
+## 2.5 Next Steps & Bridge to *SQLite with Python*
 
-- **TODO:** Add optional exercises on subqueries and Common Table Expressions (`WITH`).
+- **Stretch Practice:** Join all four tables (`order_lines` -> `orders` -> `accounts` and `order_lines` -> `items`) using a Common Table Expression (`WITH order_totals AS (...)`) to calculate total spend per account.
 - **Next Step in the Series:** When you finish this survey, **Course 1: *SQLite with Python*** takes you deep into normalization (1NF–3NF), transactions, B-tree indexes, window functions, and Python `sqlite3` application development.

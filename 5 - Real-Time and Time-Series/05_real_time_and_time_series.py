@@ -152,11 +152,89 @@ def _(mo):
     | **InfluxDB** | Purpose-built time-series | Fast metric ingestion + built-in retention policies | High tag cardinality increases memory pressure |
     | **TimescaleDB** | PostgreSQL extension | Hypertable time chunks + full SQL & joins | Single-node scaling limits vs. specialized clusters |
     | **Redis (Streams / Pub-Sub)** | In-memory cache & stream | Sub-millisecond reads and ephemeral messaging | RAM cost for large multi-year history |
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 5.3 Concept Check
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    m5_q1 = mo.ui.radio(
+        options={
+            "TimescaleDB or InfluxDB — optimized for high-rate timestamped ingestion, chunk retention, and rollups": "timeseries",
+            "Firebase Realtime Database — designed for syncing live JSON trees to mobile cursors and presence": "firebase",
+            "A single unindexed JSON log file on disk": "json_file",
+        },
+        value=None,
+        label="1. Thousands of factory sensors emit temperature readings every second and need 15-minute rollups and 1-year retention. Which category fits best?",
+    )
+    m5_q2 = mo.ui.radio(
+        options={
+            "It shrinks disk storage because UUIDs compress to zero bytes": "shrinks",
+            "It creates millions of unique index series, causing memory blowups in time-series stores": "cardinality",
+            "It automatically enables ACID cross-table foreign keys": "acid",
+        },
+        value=None,
+        label="2. Why is storing an unbounded per-event `request_uuid` as an indexed time-series tag an anti-pattern?",
+    )
+    mo.vstack([m5_q1, m5_q2])
+    return m5_q1, m5_q2
+
+
+@app.cell
+def _(m5_q1, m5_q2, mo):
+    _checks = []
+    if m5_q1.value is None:
+        _checks.append(mo.callout(mo.md("**Q1:** Select an answer above."), kind="info"))
+    elif m5_q1.value == "timeseries":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Correct:** Time-series databases partition data into time chunks with built-in downsampling and retention drops."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Review:** Firebase Realtime DB syncs live UI state; continuous sensor telemetry belongs in **TimescaleDB or InfluxDB**."),
+                kind="warn",
+            )
+        )
+
+    if m5_q2.value is None:
+        _checks.append(mo.callout(mo.md("**Q2:** Select an answer above."), kind="info"))
+    elif m5_q2.value == "cardinality":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Correct:** Unbounded unique tag values explode series cardinality and exhaust index RAM."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Review:** Indexed tags should have bounded cardinality (e.g., `region`, `device_id`), never unique per-event UUIDs."),
+                kind="warn",
+            )
+        )
+
+    mo.vstack(_checks)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
-    ### TODO: Optional Deeper Explorations
-    - **TODO:** Compare continuous aggregates in TimescaleDB with periodic batch rollups in standard PostgreSQL.
-    - **Next Module:** Open `6 - Analytical Databases/06_analytical_databases.py`.
+    ### Next Module
+    - Open `6 - Analytical Databases/06_analytical_databases.py` to compare OLTP row stores against OLAP columnar engines.
     """)
     return
 

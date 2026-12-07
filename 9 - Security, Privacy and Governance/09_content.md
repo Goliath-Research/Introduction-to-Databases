@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `09_security_privacy_and_governance.py`  
-**Estimated Effort:** 2.0 hours
+**Estimated Effort:** 0.75 hours
 
 ## Overview & Learning Objectives
 
@@ -12,7 +12,7 @@ By the end of this module, you will be able to:
 1. Distinguish **authentication** (who are you?) from **authorization** (what rows/columns/actions may you touch?) and apply the **principle of least privilege**.
 2. Explain **encryption in transit (TLS)** versus **encryption at rest** and why key separation matters.
 3. Explain **backup strategies** (snapshots, Write-Ahead Log / Point-in-Time Recovery) and why **an untested restore is not a backup**.
-4. Summarize the core database implications of **HIPAA** (protected health information) and **FERPA** (student education records).
+4. Summarize the core database implications of **HIPAA**, **FERPA**, **GDPR**, and **PCI-DSS**.
 
 ---
 
@@ -22,9 +22,8 @@ By the end of this module, you will be able to:
 | --- | --- |
 | 9.1 | Access control, least privilege, and row/column boundaries |
 | 9.2 | Encryption in transit and at rest |
-| 9.3 | Backups, PITR, and restore verification |
-| 9.4 | Regulatory overview: HIPAA and FERPA |
-| 9.5 | TODO / Bridge to *PostgreSQL with Python* & *Exograph* |
+| 9.3 | Backups, RPO/RTO targets, PITR, and restore verification |
+| 9.4 | Regulatory overview: HIPAA, FERPA, GDPR, and PCI-DSS |
 
 ---
 
@@ -41,21 +40,22 @@ Never connect application or reporting workloads as a database superuser:
 - **In transit (TLS):** Protects credentials and query results traveling across networks from eavesdropping or tampering.
 - **At rest:** Protects physical disks, snapshots, and WAL archives if drives or backup media are lost—using keys stored separately in a Key Management Service (KMS), never checked into Git.
 
-### 9.3 Backups and restore drills
+### 9.3 Backups, RPO/RTO targets, and restore drills
 
+- **RPO (Recovery Point Objective):** Maximum acceptable data loss measured in time (for example, `RPO <= 5 minutes` requires continuous WAL archiving/PITR, not just a nightly dump).
+- **RTO (Recovery Time Objective):** Maximum acceptable downtime until the database is restored and serving requests again.
 - **Logical dumps (`pg_dump`) vs. physical snapshots + WAL / Point-in-Time Recovery (PITR):** Logical exports capture portable SQL/data; continuous WAL archiving lets operators rewind to a specific second before an accidental `DELETE`.
 - **Verification rule:** Regularly restore backups into an isolated scratch instance and verify `PRAGMA integrity_check` (SQLite) or checksums + row counts—never assume a backup succeeded just because the cron job exited zero.
 
-### 9.4 HIPAA and FERPA overview
+### 9.4 Compliance overview (`HIPAA`, `FERPA`, `GDPR`, `PCI-DSS`)
 
 | Framework | Domain | Core Database & Governance Expectations |
 | --- | --- | --- |
 | **HIPAA** | Healthcare / Protected Health Information (PHI) | Minimum-necessary access, unique user IDs, audit logging of PHI reads/writes, encryption in transit and at rest, Business Associate Agreements (BAAs) with cloud/DB vendors. |
 | **FERPA** | Education / Student Education Records | Clear separation between public directory flags and protected records, access restricted to officials with "legitimate educational interest," strict third-party sharing/consent controls. |
+| **GDPR** | EU Personal Data | Explicit legal basis/consent, data residency controls, and **right to erasure** across live tables, analytical warehouses, and backup retention workflows. |
+| **PCI-DSS** | Payment Card Data | Isolate/tokenize cardholder data (prefer payment processors over storing raw PANs), strict network segmentation, strong key rotation and access logging. |
 
 ---
 
-## 9.5 TODO: Deeper Material
-
-- **TODO:** Compare database-enforced PostgreSQL Row-Level Security (`CREATE POLICY`) with application-layer filtering and Exograph semantic policies.
-- **Next Module:** Open `10 - Capstone/10_capstone.py` to apply everything across four architecture scenarios.
+**Next Step:** Open `10 - Capstone/10_capstone.py` to apply everything across four architecture scenarios.

@@ -22,7 +22,7 @@ def _(mo):
     ### Learning Objectives
     1. Understand **tables**, **primary keys**, **foreign keys**, and **1:1 / 1:N / M:N** relationships.
     2. Tour major RDBMS engines: **Oracle**, **SQL Server**, **MySQL / MariaDB**, **PostgreSQL**, **SQLite**, and **Sybase** (history).
-    3. Complete ~2 hours of hands-on **read-only SQL** (`SELECT`, filtering, aggregates, `INNER JOIN`, and `LEFT JOIN`) in SQLite.
+    3. Complete ~1.25 hours of hands-on **read-only SQL** (`SELECT`, filtering, aggregates, `INNER JOIN`, and `LEFT JOIN`) in SQLite.
     """)
     return
 
@@ -129,7 +129,57 @@ def _(sqlite3):
             rows = [dict(r) for r in cursor.fetchmany(201)]
             return cols, rows[:200], len(rows) > 200
 
-    return (run_readonly_sql,)
+    REFERENCE_SOLUTIONS = {
+        "lesson_1": (
+            "SELECT sku, item_name, ROUND(list_price_cents / 100.0, 2) AS list_price_dollars\n"
+            "FROM items\n"
+            "ORDER BY sku;"
+        ),
+        "lesson_2": (
+            "SELECT sku, item_name, category, list_price_cents\n"
+            "FROM items\n"
+            "WHERE category IN ('Storage', 'Cooling')\n"
+            "  AND list_price_cents BETWEEN 2000 AND 9000\n"
+            "ORDER BY list_price_cents DESC;"
+        ),
+        "lesson_3": (
+            "SELECT sku,\n"
+            "       COUNT(*) AS line_count,\n"
+            "       SUM(quantity) AS total_units,\n"
+            "       SUM(quantity * unit_price_cents) AS total_cents\n"
+            "FROM order_lines\n"
+            "GROUP BY sku\n"
+            "HAVING SUM(quantity) >= 2\n"
+            "ORDER BY total_cents DESC, sku ASC;"
+        ),
+        "lesson_4": (
+            "SELECT i.sku, i.item_name\n"
+            "FROM items AS i\n"
+            "LEFT JOIN order_lines AS l ON l.sku = i.sku\n"
+            "WHERE l.line_id IS NULL\n"
+            "ORDER BY i.sku;"
+        ),
+    }
+
+    def check_sql_exercise(exercise_id: str, sql: str) -> tuple[bool, str]:
+        """Validate a student's read-only SQL query against the lesson reference output."""
+        if exercise_id not in REFERENCE_SOLUTIONS:
+            return False, f"Unknown exercise id: {exercise_id}"
+        try:
+            cols, rows, _ = run_readonly_sql(sql)
+        except ValueError as exc:
+            return False, f"SQL Error: {exc}"
+        exp_cols, exp_rows, _ = run_readonly_sql(REFERENCE_SOLUTIONS[exercise_id])
+        if cols != exp_cols:
+            return False, f"Expected columns {exp_cols}, got {cols}."
+        if rows != exp_rows:
+            return (
+                False,
+                f"Query ran, but returned {len(rows)} row(s) that do not match the expected result ({len(exp_rows)} expected).",
+            )
+        return True, f"Passed! Returned {len(rows)} matching row(s) with columns {cols}."
+
+    return REFERENCE_SOLUTIONS, check_sql_exercise, run_readonly_sql
 
 
 @app.cell(hide_code=True)
@@ -191,7 +241,7 @@ def _(mo):
 
     Edit any query below and click **Submit** to run it against the read-only in-memory SQLite database.
 
-    **Exercise 1:** List every `sku`, `item_name`, and `list_price_cents`, plus a computed `list_price_dollars` (`ROUND(list_price_cents / 100.0, 2)`). Then inspect `SELECT DISTINCT category FROM items;`.
+    **Exercise 1:** Return `sku`, `item_name`, and a computed `list_price_dollars` (`ROUND(list_price_cents / 100.0, 2)`) for all items ordered by `sku`. Also test `SELECT DISTINCT category FROM items;` while exploring.
     """)
     return
 
@@ -199,7 +249,7 @@ def _(mo):
 @app.cell
 def _(mo):
     sql_lesson_1 = mo.ui.code_editor(
-        value="SELECT sku, item_name, category, list_price_cents\nFROM items\nORDER BY sku;",
+        value="SELECT sku, item_name, list_price_cents\nFROM items\nORDER BY sku;",
         language="sql",
         min_height=120,
     ).form()
@@ -208,13 +258,17 @@ def _(mo):
 
 
 @app.cell
-def _(mo, run_readonly_sql, sql_lesson_1):
-    _q = sql_lesson_1.value or "SELECT sku, item_name, category, list_price_cents\nFROM items\nORDER BY sku;"
+def _(check_sql_exercise, mo, run_readonly_sql, sql_lesson_1):
+    _starter = "SELECT sku, item_name, list_price_cents\nFROM items\nORDER BY sku;"
+    _q = sql_lesson_1.value or _starter
     try:
         _cols, _rows, _trunc = run_readonly_sql(_q)
+        _ok, _msg = check_sql_exercise("lesson_1", _q)
+        _kind = "success" if _ok else ("info" if _q.strip() == _starter.strip() else "warn")
         _out = mo.vstack([
             mo.md(f"**Columns:** {', '.join(_cols)} · **Rows:** {len(_rows)}"),
             mo.ui.table(_rows, selection=None) if _rows else mo.md("No matching rows."),
+            mo.callout(mo.md(f"**Exercise 1 Check:** {_msg}"), kind=_kind),
         ])
     except ValueError as _exc:
         _out = mo.callout(mo.md(f"**SQL Error:** `{_exc}`"), kind="danger")
@@ -241,7 +295,7 @@ def _(mo):
 
     Remember: `NULL` is unknown—always use `IS NULL` or `IS NOT NULL`, never `= NULL`.
 
-    **Exercise 2:** Find orders where `notes IS NULL`, or items in `('Storage', 'Cooling')` priced between `2000` and `9000` cents.
+    **Exercise 2:** Return `sku`, `item_name`, `category`, and `list_price_cents` for items in `('Storage', 'Cooling')` priced `BETWEEN 2000 AND 9000` cents, ordered by `list_price_cents DESC`. (You can also test `SELECT order_id FROM orders WHERE notes IS NULL;` first.)
     """)
     return
 
@@ -249,7 +303,7 @@ def _(mo):
 @app.cell
 def _(mo):
     sql_lesson_2 = mo.ui.code_editor(
-        value="SELECT order_id, account_id, status, notes\nFROM orders\nWHERE notes IS NULL\nORDER BY order_id;",
+        value="SELECT sku, item_name, category, list_price_cents\nFROM items\n-- Add WHERE filter for category and price range\nORDER BY list_price_cents DESC;",
         language="sql",
         min_height=120,
     ).form()
@@ -258,11 +312,17 @@ def _(mo):
 
 
 @app.cell
-def _(mo, run_readonly_sql, sql_lesson_2):
-    _q = sql_lesson_2.value or "SELECT order_id, account_id, status, notes\nFROM orders\nWHERE notes IS NULL\nORDER BY order_id;"
+def _(check_sql_exercise, mo, run_readonly_sql, sql_lesson_2):
+    _starter = "SELECT sku, item_name, category, list_price_cents\nFROM items\n-- Add WHERE filter for category and price range\nORDER BY list_price_cents DESC;"
+    _q = sql_lesson_2.value or _starter
     try:
         _cols, _rows, _trunc = run_readonly_sql(_q)
-        _out = mo.ui.table(_rows, selection=None) if _rows else mo.md("No matching rows.")
+        _ok, _msg = check_sql_exercise("lesson_2", _q)
+        _kind = "success" if _ok else ("info" if _q.strip() == _starter.strip() else "warn")
+        _out = mo.vstack([
+            mo.ui.table(_rows, selection=None) if _rows else mo.md("No matching rows."),
+            mo.callout(mo.md(f"**Exercise 2 Check:** {_msg}"), kind=_kind),
+        ])
     except ValueError as _exc:
         _out = mo.callout(mo.md(f"**SQL Error:** `{_exc}`"), kind="danger")
     _out
@@ -288,7 +348,7 @@ def _(mo):
 
     `WHERE` filters rows **before** grouping; `HAVING` filters groups **after** aggregation.
 
-    **Exercise 3:** Summarize `order_lines` by `sku` (line count, total units, and `SUM(quantity * unit_price_cents) AS total_cents`) and filter to SKUs with total units `>= 2`.
+    **Exercise 3:** Summarize `order_lines` by `sku` with `COUNT(*) AS line_count`, `SUM(quantity) AS total_units`, and `SUM(quantity * unit_price_cents) AS total_cents`, keep groups with `HAVING SUM(quantity) >= 2`, and order by `total_cents DESC, sku ASC`.
     """)
     return
 
@@ -296,7 +356,7 @@ def _(mo):
 @app.cell
 def _(mo):
     sql_lesson_3 = mo.ui.code_editor(
-        value="SELECT sku,\n       COUNT(*) AS line_count,\n       SUM(quantity) AS total_units,\n       SUM(quantity * unit_price_cents) AS total_cents\nFROM order_lines\nGROUP BY sku\nHAVING SUM(quantity) >= 2\nORDER BY total_cents DESC, sku ASC;",
+        value="SELECT sku,\n       COUNT(*) AS line_count\nFROM order_lines\nGROUP BY sku\nORDER BY sku ASC;",
         language="sql",
         min_height=140,
     ).form()
@@ -305,14 +365,32 @@ def _(mo):
 
 
 @app.cell
-def _(mo, run_readonly_sql, sql_lesson_3):
-    _q = sql_lesson_3.value or "SELECT sku,\n       COUNT(*) AS line_count,\n       SUM(quantity) AS total_units,\n       SUM(quantity * unit_price_cents) AS total_cents\nFROM order_lines\nGROUP BY sku\nHAVING SUM(quantity) >= 2\nORDER BY total_cents DESC, sku ASC;"
+def _(check_sql_exercise, mo, run_readonly_sql, sql_lesson_3):
+    _starter = "SELECT sku,\n       COUNT(*) AS line_count\nFROM order_lines\nGROUP BY sku\nORDER BY sku ASC;"
+    _q = sql_lesson_3.value or _starter
     try:
         _cols, _rows, _trunc = run_readonly_sql(_q)
-        _out = mo.ui.table(_rows, selection=None) if _rows else mo.md("No matching rows.")
+        _ok, _msg = check_sql_exercise("lesson_3", _q)
+        _kind = "success" if _ok else ("info" if _q.strip() == _starter.strip() else "warn")
+        _out = mo.vstack([
+            mo.ui.table(_rows, selection=None) if _rows else mo.md("No matching rows."),
+            mo.callout(mo.md(f"**Exercise 3 Check:** {_msg}"), kind=_kind),
+        ])
     except ValueError as _exc:
         _out = mo.callout(mo.md(f"**SQL Error:** `{_exc}`"), kind="danger")
     _out
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.accordion(
+        {
+            "Reference solution (Lesson 3)": mo.md(
+                "```sql\nSELECT sku,\n       COUNT(*) AS line_count,\n       SUM(quantity) AS total_units,\n       SUM(quantity * unit_price_cents) AS total_cents\nFROM order_lines\nGROUP BY sku\nHAVING SUM(quantity) >= 2\nORDER BY total_cents DESC, sku ASC;\n```"
+            )
+        }
+    )
     return
 
 
@@ -323,7 +401,7 @@ def _(mo):
 
     `INNER JOIN` drops unmatched parent rows (`ACCT-04` and `SKU-104`); `LEFT JOIN` keeps every parent row and fills unmatched child columns with `NULL`.
 
-    **Exercise 4:** Change `LEFT JOIN` below to `INNER JOIN` and notice which account disappears. Next, query `items LEFT JOIN order_lines` to find which SKU has never been ordered!
+    **Exercise 4:** First try changing `LEFT JOIN` to `INNER JOIN` below to see `ACCT-04` disappear. Then replace the query to return `sku` and `item_name` (ordered by `sku`) for every item in `items` that has never appeared in `order_lines`.
     """)
     return
 
@@ -340,11 +418,17 @@ def _(mo):
 
 
 @app.cell
-def _(mo, run_readonly_sql, sql_lesson_4):
-    _q = sql_lesson_4.value or "SELECT a.account_id,\n       a.org_label,\n       COUNT(o.order_id) AS order_count\nFROM accounts AS a\nLEFT JOIN orders AS o ON o.account_id = a.account_id\nGROUP BY a.account_id, a.org_label\nORDER BY a.account_id;"
+def _(check_sql_exercise, mo, run_readonly_sql, sql_lesson_4):
+    _starter = "SELECT a.account_id,\n       a.org_label,\n       COUNT(o.order_id) AS order_count\nFROM accounts AS a\nLEFT JOIN orders AS o ON o.account_id = a.account_id\nGROUP BY a.account_id, a.org_label\nORDER BY a.account_id;"
+    _q = sql_lesson_4.value or _starter
     try:
         _cols, _rows, _trunc = run_readonly_sql(_q)
-        _out = mo.ui.table(_rows, selection=None) if _rows else mo.md("No matching rows.")
+        _ok, _msg = check_sql_exercise("lesson_4", _q)
+        _kind = "success" if _ok else ("info" if _q.strip() == _starter.strip() else "warn")
+        _out = mo.vstack([
+            mo.ui.table(_rows, selection=None) if _rows else mo.md("No matching rows."),
+            mo.callout(mo.md(f"**Exercise 4 Check:** {_msg}"), kind=_kind),
+        ])
     except ValueError as _exc:
         _out = mo.callout(mo.md(f"**SQL Error:** `{_exc}`"), kind="danger")
     _out
@@ -367,8 +451,8 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     ---
-    ### TODO: Optional Deeper Practice
-    - **TODO:** Join all four tables (`order_lines` -> `orders` -> `accounts` and `order_lines` -> `items`) to inspect order totals per account and compare against a CTE (`WITH order_totals AS (...)`).
+    ### Deeper Practice & Next Module
+    - **Stretch Exercise:** Join all four tables (`order_lines` -> `orders` -> `accounts` and `order_lines` -> `items`) using a CTE (`WITH order_totals AS (...)`) to compute total spend per account.
     - **Next Module:** Open `3 - NoSQL Families/03_nosql_families.py` to explore document, key-value, wide-column, and graph databases.
     """)
     return

@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `04_object_oriented_and_multi_model.py`  
-**Estimated Effort:** 2.0 hours
+**Estimated Effort:** 0.75 hours
 
 ## Overview & Learning Objectives
 
@@ -22,7 +22,7 @@ By the end of this module, you will be able to:
 | 4.1 | Object-oriented databases and the impedance mismatch |
 | 4.2 | Why ORMs mostly replaced object databases |
 | 4.3 | Multi-model databases: PostgreSQL and Azure Cosmos DB |
-| 4.4 | TODO / Bridge to SQLAlchemy and Exograph |
+| 4.4 | The polyglot persistence tax & "Default to PostgreSQL" rule |
 
 ---
 
@@ -52,7 +52,13 @@ Rather than running five separate database servers for slight variations in data
 
 ---
 
-## 4.4 TODO: Deeper Material & Track Links
+### 4.4 The polyglot persistence tax & "Default to PostgreSQL" rule
 
-- **TODO:** Add an interactive comparison showing SQLAlchemy Core vs. ORM unit-of-work SQL output.
-- **Track Preview:** Course 2 (*PostgreSQL with Python*) teaches SQLAlchemy 2.0 Core + ORM, and Course 3 (*Exograph with PostgreSQL*) adds declarative semantic modeling over PostgreSQL.
+Adding a second database engine (for example, running PostgreSQL *plus* MongoDB *plus* a standalone vector store) introduces the **polyglot persistence tax**:
+- **Dual-write consistency bugs:** If an API writes to Database A and then crashes before updating Database B, the two stores silently drift unless you maintain an outbox table or Change Data Capture (CDC) pipeline.
+- **Operational sprawl:** Every extra database brings its own backups, access controls, monitoring, upgrades, and failure modes.
+- **Pragmatic default:** Start with a single multi-model database such as **PostgreSQL** (`JSONB`, `tsvector`, `pgvector`) until a measured scale or latency bottleneck proves a specialized second engine is worth the operational cost.
+
+---
+
+**Track Preview:** Course 2 (*PostgreSQL with Python*) teaches SQLAlchemy 2.0 Core + ORM, and Course 3 (*Exograph with PostgreSQL*) adds declarative semantic modeling over PostgreSQL. Next: `5 - Real-Time and Time-Series/05_real_time_and_time_series.py`.

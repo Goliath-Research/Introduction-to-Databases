@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `07_vector_databases_for_ai.py`  
-**Estimated Effort:** 2.5 hours
+**Estimated Effort:** 1.0 hour
 
 ## Overview & Learning Objectives
 
@@ -25,7 +25,7 @@ By the end of this module, you will be able to:
 | 7.3 | Vector ecosystems: `pgvector`, `Pinecone`, and `Milvus` |
 | 7.4 | How RAG / AI semantic search works end-to-end |
 | 7.5 | Offline NumPy vector similarity demo |
-| 7.6 | TODO / Deeper exploration ideas |
+| 7.6 | Pre-filtering vs. post-filtering & hybrid search (`BM25` + `RRF`) |
 
 ---
 
@@ -62,7 +62,9 @@ Vector databases **retrieve context**; they do not generate answers themselves. 
 
 ---
 
-## 7.6 TODO: Deeper Material
+## 7.6 Pre-Filtering vs. Post-Filtering & Hybrid Search
 
-- **TODO:** Compare pre-filtering vs. post-filtering in vector + metadata queries and why post-filtering can return fewer than `k` results.
-- **TODO:** Explore hybrid search combining sparse lexical matching (BM25) with dense vector similarity via Reciprocal Rank Fusion (RRF).
+- **Pre-filtering vs. post-filtering:** Applying metadata filters (such as `tenant_id` or access role) **after** grabbing top-`k` vector matches (**post-filtering**) can drop unauthorized chunks and return fewer than `k` results—or zero results. Always prefer **pre-filtering** (or filtered ANN traversal) so security boundaries hold while still returning `k` valid results.
+- **Hybrid search (BM25 + dense vectors):** Vector embeddings excel at semantic meaning, while lexical **BM25** search excels at exact part numbers, SKUs, and acronyms (like `SKU-104` or `ERR_409`). Combining both ranked lists via **Reciprocal Rank Fusion (RRF)** gives stronger retrieval than either alone.
+
+**Next Step:** Open `8 - Cloud and Serverless Databases/08_cloud_and_serverless.py` to compare managed, self-hosted, and serverless cloud models.

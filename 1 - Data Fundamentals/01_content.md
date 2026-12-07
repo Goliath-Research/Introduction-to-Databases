@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `01_data_fundamentals.py`  
-**Estimated Effort:** 2.0 hours
+**Estimated Effort:** 1.0 hour
 
 ## Overview & Learning Objectives
 
@@ -24,7 +24,7 @@ By the end of this module, you will be able to:
 | 1.2 | Why databases beat flat files and spreadsheets |
 | 1.3 | Schemas, types, and integrity constraints |
 | 1.4 | Transactions and ACID in plain terms |
-| 1.5 | TODO / Deeper exploration ideas |
+| 1.5 | Further exploration: WAL checkpoints and next steps |
 
 ---
 
@@ -66,7 +66,11 @@ A **transaction** groups multiple reads and writes into a single logical unit of
 
 ---
 
-## 1.5 TODO: Deeper Material
+## 1.5 Further Exploration: WAL Checkpoints & Next Steps
 
-- **TODO:** Add an optional timing exercise comparing linear CSV scanning vs. an indexed SQLite lookup on 100,000 synthetic rows.
-- **TODO:** Add a visual diagram illustrating Write-Ahead Logging (WAL) commit markers and crash recovery checkpoints.
+Modern databases like SQLite and PostgreSQL use **Write-Ahead Logging (WAL)** so crashes never leave half-written tables:
+1. New changes are appended sequentially to a write-ahead log file before modifying main table pages.
+2. Each committed transaction ends with a durable commit record on disk.
+3. If power fails mid-operation, startup recovery replays only committed transactions and discards uncommitted ones, then periodic **checkpoints** fold log pages cleanly back into the main database file.
+
+**Next Step:** Open `2 - Relational Databases/02_relational_databases.py` to explore relational tables, keys, engines, and hands-on read-only SQL.

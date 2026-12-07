@@ -163,10 +163,98 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    ## 4.3 The Polyglot Persistence Tax & "Default to PostgreSQL"
+
+    Every additional database engine in your architecture adds **dual-write sync complexity**, separate **backups and access controls**, and extra **operational overhead**.
+
+    | Situation | Recommended Choice | Why |
+    | --- | --- | --- |
+    | Core relational data + occasional flexible metadata | Single **PostgreSQL** (`tables` + `JSONB`) | Keeps ACID transactions and single backup/restore boundary |
+    | Core relational data + moderate semantic/text search | Single **PostgreSQL** (`pgvector` / `tsvector`) | Avoids CDC pipelines and permission drift |
+    | Proven hot-path bottleneck (e.g., sub-ms session cache or 100k+ ticks/sec) | Add specialized store (**Redis**, **TimescaleDB/InfluxDB**, or **DuckDB/Parquet**) | Justified when one engine's physical limits are measured |
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 4.4 Concept Check
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    m4_q1 = mo.ui.radio(
+        options={
+            "Pure OODBMS coupled disk layout tightly to one language's classes and lacked universal SQL/BI reporting": "oodbms_lockin",
+            "ORMs eliminated the need for primary keys and foreign keys inside relational tables": "no_keys",
+            "Object databases could not store nested objects or collections": "no_nested",
+        },
+        value=None,
+        label="1. Why did RDBMS + ORMs (such as PostgreSQL + SQLAlchemy) largely replace pure object-oriented databases?",
+    )
+    m4_q2 = mo.ui.radio(
+        options={
+            "Run MongoDB alongside PostgreSQL right away and write every request to both from the API handler": "dual_write",
+            "Store core relational tables and flexible per-item attributes as JSONB inside PostgreSQL first": "pg_jsonb",
+            "Store everything in a flat CSV file to avoid schema migrations": "csv",
+        },
+        value=None,
+        label="2. A product catalog needs strict ACID orders plus flexible per-category specs. Which starting design avoids polyglot persistence tax?",
+    )
+    mo.vstack([m4_q1, m4_q2])
+    return m4_q1, m4_q2
+
+
+@app.cell
+def _(m4_q1, m4_q2, mo):
+    _checks = []
+    if m4_q1.value is None:
+        _checks.append(mo.callout(mo.md("**Q1:** Select an answer above."), kind="info"))
+    elif m4_q1.value == "oodbms_lockin":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Correct:** Keeping durable relational tables while mapping to code objects via an ORM preserves SQL interoperability and safe schema evolution."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Review:** Pure OODBMS failed mainly due to **language lock-in, fragile class-schema evolution, and weak set-based SQL reporting**."),
+                kind="warn",
+            )
+        )
+
+    if m4_q2.value is None:
+        _checks.append(mo.callout(mo.md("**Q2:** Select an answer above."), kind="info"))
+    elif m4_q2.value == "pg_jsonb":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Correct:** Multi-model PostgreSQL (`tables + JSONB`) gives you transactional guarantees and flexible attributes without dual-write sync bugs."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Review:** Dual-writing two databases from an API creates drift; starting with **PostgreSQL + JSONB** avoids polyglot sprawl."),
+                kind="warn",
+            )
+        )
+
+    mo.vstack(_checks)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
-    ### TODO: Optional Deeper Explorations
-    - **TODO:** Compare single-table vs. joined-table inheritance mapping strategies in SQLAlchemy.
-    - **Next Module:** Open `5 - Real-Time and Time-Series/05_real_time_and_time_series.py`.
+    ### Next Module
+    - Open `5 - Real-Time and Time-Series/05_real_time_and_time_series.py` to explore real-time sync and time-series engines.
     """)
     return
 

@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `06_analytical_databases.py`  
-**Estimated Effort:** 2.5 hours
+**Estimated Effort:** 1.0 hour
 
 ## Overview & Learning Objectives
 
@@ -23,7 +23,7 @@ By the end of this module, you will be able to:
 | 6.2 | Row storage vs. columnar storage and Apache Parquet |
 | 6.3 | Analytical engines: DuckDB, Snowflake, BigQuery |
 | 6.4 | Offline DuckDB + Parquet runnable demonstration |
-| 6.5 | TODO / Bridge to *PostgreSQL with Python* |
+| 6.5 | Lakehouse formats (`Apache Iceberg`, `Delta Lake`) & track preview |
 
 ---
 
@@ -53,7 +53,7 @@ In a row store, reading `SUM(amount_cents)` from a 40-column table still drags a
 
 ---
 
-## 6.5 TODO: Deeper Material
+## 6.5 Lakehouse Formats & Track Preview
 
-- **TODO:** Inspect Parquet row-group metadata (`parquet_metadata(...)`) in DuckDB to see column min/max pruning in action.
-- **Track Preview:** Course 2 (*PostgreSQL with Python*, Modules 4–6) demonstrates DuckDB 2.0 querying PostgreSQL and exporting Parquet/Arrow reports.
+- **Lakehouse table formats (`Apache Iceberg`, `Delta Lake`):** Plain Parquet files in object storage (such as S3 or Cloudflare R2) are immutable. Lakehouse formats add an ACID metadata/snapshot layer on top of Parquet files so multiple engines (`DuckDB`, Spark, Snowflake, BigQuery) can query consistent snapshots, support time travel, and evolve schemas safely.
+- **Track Preview:** Course 2 (*PostgreSQL with Python*, Modules 4–6) demonstrates DuckDB 2.0 querying PostgreSQL and exporting Parquet/Arrow reports. Next: `7 - Vector Databases for AI/07_vector_databases_for_ai.py`.

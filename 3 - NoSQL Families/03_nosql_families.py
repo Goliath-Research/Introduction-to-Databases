@@ -196,18 +196,136 @@ def _(cap_mode, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3.3 When NoSQL Is the Wrong Choice
+    ## 3.3 Quorum Consistency Calculator (`W + R > N`)
 
-    | Scenario | Why NoSQL Hurts | Better Fit |
+    In replicated stores (such as Cassandra or Dynamo-style rings), `N` is the replication factor, `W` is how many replicas must acknowledge a write, and `R` is how many replicas are queried on a read. Adjust the sliders below:
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    q_n = mo.ui.slider(start=3, stop=7, step=2, value=3, label="Replicas (N)", show_value=True)
+    q_w = mo.ui.slider(start=1, stop=7, step=1, value=2, label="Write acks (W)", show_value=True)
+    q_r = mo.ui.slider(start=1, stop=7, step=1, value=2, label="Read acks (R)", show_value=True)
+    mo.hstack([q_n, q_w, q_r], justify="start", gap=2)
+    return q_n, q_r, q_w
+
+
+@app.cell
+def _(mo, q_n, q_r, q_w):
+    _n = int(q_n.value)
+    _w = min(int(q_w.value), _n)
+    _r = min(int(q_r.value), _n)
+    _strong_overlap = (_w + _r) > _n
+    _write_fault_tol = _n - _w
+    _read_fault_tol = _n - _r
+
+    _summary = (
+        f"**Quorum Overlap Holds (`W + R = {_w + _r} > N = {_n}`):** At least one node in the read set holds the latest acknowledged write. "
+        f"Cluster tolerates **{_write_fault_tol}** down node(s) for writes and **{_read_fault_tol}** for reads."
+        if _strong_overlap
+        else f"**Stale Reads Possible (`W + R = {_w + _r} <= N = {_n}`):** Write and read sets may not overlap, giving eventual consistency with lower latency. "
+        f"Cluster tolerates **{_write_fault_tol}** down node(s) for writes and **{_read_fault_tol}** for reads."
+    )
+    mo.callout(mo.md(_summary), kind="success" if _strong_overlap else "warn")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 3.4 When NoSQL Is the Wrong Choice (and Full-Text Search)
+
+    | Scenario | Why NoSQL Hurts (or What to Use) | Better Fit |
     | --- | --- | --- |
     | Financial ledger or double-entry transfers | Needs multi-row ACID guarantees | Relational (`PostgreSQL`, `SQLite`) |
     | Evolving ad-hoc BI reports across many entities | Lack of declarative `JOIN`s forces app-side stitching | Relational / Analytical (`PostgreSQL`, `DuckDB`) |
     | Highly normalized domain with strict foreign keys | Denormalized copies drift out of sync | Relational |
+    | Typo-tolerant faceted catalog or log search | SQL `LIKE '%term%'` and basic KV lookups fall short | Full-Text Search (`Elasticsearch`, `OpenSearch`, `Meilisearch`) or PostgreSQL `tsvector` |
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 3.5 Concept Check
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    m3_q1 = mo.ui.radio(
+        options={
+            "Graph database (Neo4j) — models multi-hop service/fraud dependencies via direct node-edge pointers": "graph",
+            "Key-Value store (Redis) — forces multi-hop traversals to be stitched via repeated app lookups": "kv",
+            "Wide-Column store (Cassandra) — requires knowing every traversal query path in one partition key": "wide",
+        },
+        value=None,
+        label="1. Which database family is designed specifically for 5-to-8-hop impact and dependency traversals?",
+    )
+    m3_q2 = mo.ui.radio(
+        options={
+            "AP — return the replica's local value so the app stays responsive during a split": "ap",
+            "CP — reject reads/writes on the isolated minority side rather than serve stale inventory": "cp",
+            "Disable replication completely so partitions cannot occur": "none",
+        },
+        value=None,
+        label="2. During a network partition, a ticket-booking system must never double-sell the last seat. Which CAP posture fits?",
+    )
+    mo.vstack([m3_q1, m3_q2])
+    return m3_q1, m3_q2
+
+
+@app.cell
+def _(m3_q1, m3_q2, mo):
+    _checks = []
+    if m3_q1.value is None:
+        _checks.append(mo.callout(mo.md("**Q1:** Select an answer above."), kind="info"))
+    elif m3_q1.value == "graph":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Correct:** Graph engines traverse connected edges directly without multi-way join overhead."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Review:** Multi-hop relationship traversal is the sweet spot of a **Graph database (Neo4j)**."),
+                kind="warn",
+            )
+        )
+
+    if m3_q2.value is None:
+        _checks.append(mo.callout(mo.md("**Q2:** Select an answer above."), kind="info"))
+    elif m3_q2.value == "cp":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Correct:** Choosing **CP** prioritizes consistency over minority-side availability to prevent double-selling."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Review:** Network partitions happen in distributed systems; preventing stale oversells requires **CP**."),
+                kind="warn",
+            )
+        )
+
+    mo.vstack(_checks)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
-    ### TODO: Optional Deeper Explorations
-    - **TODO:** Compare DynamoDB single-table design patterns against normalized relational tables.
-    - **Next Module:** Open `4 - Object-Oriented and Multi-Model Databases/04_object_oriented_and_multi_model.py`.
+    ### Next Module
+    - Open `4 - Object-Oriented and Multi-Model Databases/04_object_oriented_and_multi_model.py` to explore OODBMS, ORMs, and multi-model databases.
     """)
     return
 

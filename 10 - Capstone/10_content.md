@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `10_capstone.py`  
-**Estimated Effort:** 2.0 hours (No coding required)
+**Estimated Effort:** 1.0 hour (No coding required)
 
 ## Overview & Learning Objectives
 
@@ -41,13 +41,36 @@ For each scenario, justify six decisions:
 ### 10.2 The four capstone scenarios
 
 1. **Scenario 1 — E-Commerce Order & Inventory Platform:** Multi-line orders, customer accounts, inventory counts that must never oversell, and strict financial auditability.
-   - *Target Fit:* Relational ACID engine (**PostgreSQL**, or **SQLite** for single-node/embedded prototypes), optional **Redis** for ephemeral shopping-cart/session caching.
+   <details>
+   <summary>Instructor Reference Fit (expand after writing your choice)</summary>
+
+   Relational ACID engine (**PostgreSQL**, or **SQLite** for single-node/embedded prototypes), optional **Redis** for ephemeral shopping-cart/session caching.
+
+   </details>
+
 2. **Scenario 2 — Industrial IoT Sensor Fleet:** Thousands of devices emitting temperature, vibration, and power readings every second; dashboards need 5-minute rollups and 1-year retention.
-   - *Target Fit:* Time-series database (**TimescaleDB** or **InfluxDB**) with automatic time-chunk partitioning, downsampling, and cold **Parquet** archival.
+   <details>
+   <summary>Instructor Reference Fit (expand after writing your choice)</summary>
+
+   Time-series database (**TimescaleDB** or **InfluxDB**) with automatic time-chunk partitioning, downsampling, and cold **Parquet** archival.
+
+   </details>
+
 3. **Scenario 3 — Internal Knowledge Assistant / AI Chatbot (RAG):** Employees ask natural-language questions over 100,000 internal technical documents and must only retrieve documents their role is authorized to read.
-   - *Target Fit:* Vector search with metadata authorization—either **PostgreSQL + `pgvector`** (combining embeddings, relational permissions, and ACID in one engine) or a managed vector store (**Pinecone** / **Milvus**) paired with relational metadata checks.
+   <details>
+   <summary>Instructor Reference Fit (expand after writing your choice)</summary>
+
+   Vector search with metadata authorization—either **PostgreSQL + `pgvector`** (combining embeddings, relational permissions, and ACID in one engine) or a managed vector store (**Pinecone** / **Milvus**) paired with relational metadata checks.
+
+   </details>
+
 4. **Scenario 4 — Executive Sales Analytics Dashboard:** Analysts slice and aggregate 50 million historical order lines across regions, quarters, and product categories without slowing down live customer checkouts.
-   - *Target Fit:* Columnar OLAP / warehouse (**DuckDB** over **Parquet** for lean Python/medium-scale analytics; **Snowflake** or **BigQuery** for large multi-team cloud BI).
+   <details>
+   <summary>Instructor Reference Fit (expand after writing your choice)</summary>
+
+   Columnar OLAP / warehouse (**DuckDB** over **Parquet** for lean Python/medium-scale analytics; **Snowflake** or **BigQuery** for large multi-team cloud BI).
+
+   </details>
 
 ### 10.3 Capstone rubric (100 points)
 

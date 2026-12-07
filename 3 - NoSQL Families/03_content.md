@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `03_nosql_families.py`  
-**Estimated Effort:** 3.0 hours
+**Estimated Effort:** 1.25 hours
 
 ## Overview & Learning Objectives
 
@@ -28,8 +28,8 @@ By the end of this module, you will be able to:
 | 3.3 | Wide-column stores (Cassandra) |
 | 3.4 | Graph databases (Neo4j) |
 | 3.5 | CAP theorem and eventual consistency |
-| 3.6 | When NoSQL is the wrong fit |
-| 3.7 | TODO / Deeper exploration ideas |
+| 3.6 | Full-text search engines (`Elasticsearch`, `OpenSearch`, `Meilisearch` vs. `PostgreSQL`) |
+| 3.7 | When NoSQL is the wrong fit & quorum design (`W + R > N`) |
 
 ---
 
@@ -67,16 +67,21 @@ In a distributed cluster spanning multiple servers, network **Partitions (`P`)**
 
 In normal non-partitioned operation, the **PACELC** lens adds a practical insight: systems also trade **Latency (`L`)** versus **Consistency (`C`)** depending on whether replicas acknowledge writes synchronously or asynchronously.
 
-### 3.6 When NoSQL is the wrong fit
+### 3.6 Full-text search engines (`Elasticsearch`, `OpenSearch`, `Meilisearch` vs. `PostgreSQL`)
+
+When users search product catalogs, support tickets, or logs with typos, stemming, synonyms, and relevance ranking, plain SQL `LIKE '%term%'` scans fail to scale and score poorly:
+- **PostgreSQL full-text search (`tsvector` + GIN index):** Handles moderate search workloads right inside your primary ACID database without extra infrastructure.
+- **Dedicated search engines (`Elasticsearch`, `OpenSearch`, `Meilisearch`):** Build inverted indexes for faceted filtering, typo tolerance, BM25 relevance scoring, and high-throughput log analytics—at the operational cost of keeping search indexes synced with your primary database.
+
+### 3.7 When NoSQL is the wrong fit & quorum design (`W + R > N`)
 
 Choosing NoSQL for hype creates real pain when the workload actually needs:
 - **Multi-table ACID invariants** (financial ledgers, inventory reservations, double-entry accounting).
 - **Unknown future reporting queries** (BI teams wanting arbitrary `GROUP BY`, `JOIN`, and ad-hoc filters).
 - **Strict schema governance** across highly interconnected entities where duplication causes subtle bugs.
 
+In leaderless/quorum-replicated stores (such as Cassandra or Dynamo-style clusters with `N` replicas), setting write acknowledgments `W` and read replicas `R` such that **`W + R > N`** ensures at least one overlapping node holds the newest write, trading higher latency for stronger read freshness.
+
 ---
 
-## 3.7 TODO: Deeper Material
-
-- **TODO:** Add an interactive quorum calculator (`N` replicas, `W` write acks, `R` read acks, illustrating `W + R > N`).
-- **TODO:** Add an example comparing single-table DynamoDB key overloading vs. normalized PostgreSQL tables.
+**Next Step:** Open `4 - Object-Oriented and Multi-Model Databases/04_object_oriented_and_multi_model.py` to explore OODBMS history, ORMs, and multi-model engines.

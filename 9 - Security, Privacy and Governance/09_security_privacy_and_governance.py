@@ -22,7 +22,7 @@ def _(mo):
     ### Learning Objectives
     1. Apply **least privilege** and **role-based access control (RBAC)**.
     2. Distinguish **encryption in transit** vs. **encryption at rest**, and verify **backup restores**.
-    3. Understand database governance requirements under **HIPAA** and **FERPA**.
+    3. Understand database governance requirements under **HIPAA**, **FERPA**, **GDPR**, and **PCI-DSS**.
 
     All examples below use strictly abstract synthetic placeholder rows (no real or invented personal, student, or patient records).
     """)
@@ -145,17 +145,97 @@ def _(mo, sqlite3):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 9.3 Compliance Quick Reference: HIPAA & FERPA
+    ## 9.3 Compliance Quick Reference: HIPAA, FERPA, GDPR & PCI-DSS
 
     | Standard | Protected Scope | Key Database Controls |
     | --- | --- | --- |
     | **HIPAA** | Protected Health Information (PHI) | Encryption in transit (TLS) & at rest, unique credentials, minimum-necessary projection, immutable audit trails, signed BAA with cloud vendor |
     | **FERPA** | Student Education Records | Role authorization ("legitimate educational interest"), directory vs. restricted record separation, export/sharing governance |
+    | **GDPR** | EU Personal Data | Data residency, consent tracking, and right-to-erasure across live tables, analytics exports, and backup lifecycles |
+    | **PCI-DSS** | Payment Card Data | Tokenization / offloading via payment providers, strict network isolation, key rotation, and access auditing |
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 9.4 Concept Check
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    m9_q1 = mo.ui.radio(
+        options={
+            "Separate least-privilege roles (migration, app read/write, read-only analyst) with TLS and KMS-managed encryption keys": "least_priv",
+            "Share one database superuser password across the web app, BI dashboards, and CI scripts": "superuser",
+            "Check database credentials into `.env` inside the Git repository for convenience": "git_secret",
+        },
+        value=None,
+        label="1. Which access-control pattern aligns with the principle of least privilege?",
+    )
+    m9_q2 = mo.ui.radio(
+        options={
+            "A backup is verified only after a test restore into an isolated scratch instance passes integrity and row-count checks": "test_restore",
+            "A nightly backup cron job returning exit code 0 guarantees full recoverability": "cron_zero",
+            "Nightly snapshots guarantee zero data loss (RPO = 0) without WAL archiving": "nightly_rpo",
+        },
+        value=None,
+        label="2. Which statement about database backups and RPO (Recovery Point Objective) is accurate?",
+    )
+    mo.vstack([m9_q1, m9_q2])
+    return m9_q1, m9_q2
+
+
+@app.cell
+def _(m9_q1, m9_q2, mo):
+    _checks = []
+    if m9_q1.value is None:
+        _checks.append(mo.callout(mo.md("**Q1:** Select an answer above."), kind="info"))
+    elif m9_q1.value == "least_priv":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Correct:** Separating identities by workload limits blast radius if any single credential is compromised."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Review:** Never share superuser credentials across workloads or commit secrets to Git—use separate least-privilege roles."),
+                kind="warn",
+            )
+        )
+
+    if m9_q2.value is None:
+        _checks.append(mo.callout(mo.md("**Q2:** Select an answer above."), kind="info"))
+    elif m9_q2.value == "test_restore":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Correct:** An untested backup is not a trustworthy backup—periodic scratch restores confirm integrity and RTO."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Review:** Nightly snapshots leave up to 24h of data at risk (high RPO), and exit-0 cron jobs can still produce unreadable backups without restore testing."),
+                kind="warn",
+            )
+        )
+
+    mo.vstack(_checks)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
-    ### TODO: Optional Deeper Explorations
-    - **TODO:** Draft an incident-recovery checklist defining Recovery Point Objective (RPO) and Recovery Time Objective (RTO).
-    - **Next Module:** Open `10 - Capstone/10_capstone.py` to complete the architecture selection capstone.
+    ### Next Module
+    - Open `10 - Capstone/10_capstone.py` to complete the architecture selection capstone.
     """)
     return
 

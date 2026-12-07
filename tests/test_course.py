@@ -78,3 +78,32 @@ def test_marimo_check_passes(folder: str, content_file: str, notebook_file: str)
     assert proc.returncode == 0, (
         f"`marimo check` failed for {notebook_file}:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     )
+
+
+@pytest.mark.parametrize(("folder", "content_file", "notebook_file"), MODULES)
+def test_no_todo_markers_in_published_course(
+    folder: str, content_file: str, notebook_file: str
+) -> None:
+    for filename in (content_file, notebook_file):
+        text = (REPO_ROOT / folder / filename).read_text(encoding="utf-8")
+        assert "TODO" not in text, f"Found unfinished TODO marker in {folder}/{filename}"
+
+
+def test_module_2_sql_graders_accept_reference_solutions() -> None:
+    notebook_path = REPO_ROOT / "2 - Relational Databases" / "02_relational_databases.py"
+    spec = importlib.util.spec_from_file_location(notebook_path.stem, notebook_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    _, defs = module.app.run()
+    ref_solutions = defs["REFERENCE_SOLUTIONS"]
+    check_sql = defs["check_sql_exercise"]
+
+    assert set(ref_solutions) == {"lesson_1", "lesson_2", "lesson_3", "lesson_4"}
+    for exercise_id, sql in ref_solutions.items():
+        passed, msg = check_sql(exercise_id, sql)
+        assert passed, f"Reference solution failed for {exercise_id}: {msg}"
+
+        wrong_passed, _ = check_sql(exercise_id, "SELECT 1 AS wrong;")
+        assert not wrong_passed, f"Grader unexpectedly accepted wrong query for {exercise_id}"

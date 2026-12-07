@@ -107,6 +107,13 @@ def _(mo):
 
     Pick a sample question (or type your own keywords), choose `top_k`, and optionally apply a metadata filter (`category`). Notice how vector search retrieves the closest conceptual chunks via `DOC_MATRIX @ query_vec`:
     """)
+    mo.callout(
+        mo.md(
+            "**Simulator Note:** To run 100% offline with zero ML model downloads, `embed_text()` below is a **simplified keyword-projection toy model** over 8 handcrafted concept axes. "
+            "In production, neural embedding models (384–1,536+ dimensions) map unseen synonyms (such as *\"automobile\"* and *\"car\"*) close together in vector space."
+        ),
+        kind="warn",
+    )
     return
 
 
@@ -186,11 +193,89 @@ def _(mo):
     | **pgvector** | PostgreSQL extension | Full relational SQL joins + ACID in one DB | Apps already on PostgreSQL adding semantic/RAG search |
     | **Pinecone** | Managed cloud vector SaaS | JSON metadata filters; separate from primary DB | Teams wanting zero vector-ops scaling |
     | **Milvus** | Open-source distributed vector DB | Partitioned collections + scalar filters | Billion-scale embeddings and custom ANN tuning |
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 7.3 Concept Check
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    m7_q1 = mo.ui.radio(
+        options={
+            "PostgreSQL + pgvector — keeps embeddings, relational user permissions, and ACID metadata in one database": "pgvector",
+            "Store embeddings in an unindexed CSV file and scan every line with Python": "csv",
+            "Disable metadata filtering so all tenants share identical search chunks": "no_filter",
+        },
+        value=None,
+        label="1. A SaaS app already uses PostgreSQL for documents and role permissions and needs RAG search over 200k chunks. Which option minimizes sync complexity?",
+    )
+    m7_q2 = mo.ui.radio(
+        options={
+            "Post-filtering after retrieving top-k can drop unauthorized rows and leave fewer than k results—and never leak unpermitted text to the LLM": "prefilter",
+            "Vector databases generate the final LLM answer without needing a language model": "generate",
+            "Cosine similarity automatically verifies user authentication tokens": "auth",
+        },
+        value=None,
+        label="2. Why must authorization metadata filtering be applied during vector retrieval before sending chunks to an LLM?",
+    )
+    mo.vstack([m7_q1, m7_q2])
+    return m7_q1, m7_q2
+
+
+@app.cell
+def _(m7_q1, m7_q2, mo):
+    _checks = []
+    if m7_q1.value is None:
+        _checks.append(mo.callout(mo.md("**Q1:** Select an answer above."), kind="info"))
+    elif m7_q1.value == "pgvector":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Correct:** `pgvector` lets you join vector similarity directly with relational tables and permissions inside PostgreSQL."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Review:** Keeping vectors alongside existing relational permissions in **PostgreSQL + `pgvector`** avoids cross-database permission drift."),
+                kind="warn",
+            )
+        )
+
+    if m7_q2.value is None:
+        _checks.append(mo.callout(mo.md("**Q2:** Select an answer above."), kind="info"))
+    elif m7_q2.value == "prefilter":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Correct:** Pre-filtering enforces tenant/role boundaries before retrieval and guarantees the LLM only receives authorized context."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Review:** Vector stores only retrieve chunks; security requires filtering by caller permissions **before** passing chunks into the prompt."),
+                kind="warn",
+            )
+        )
+
+    mo.vstack(_checks)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
-    ### TODO: Optional Deeper Explorations
-    - **TODO:** Experiment with adding TF-IDF weighting or contrasting cosine similarity vs. Euclidean L2 distance on unnormalized vectors.
-    - **Next Module:** Open `8 - Cloud and Serverless Databases/08_cloud_and_serverless.py`.
+    ### Next Module
+    - Open `8 - Cloud and Serverless Databases/08_cloud_and_serverless.py` to evaluate managed, self-hosted, and serverless database models.
     """)
     return
 

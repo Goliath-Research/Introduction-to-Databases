@@ -8,10 +8,11 @@ app = marimo.App(width="medium", app_title="Module 1: Data Fundamentals")
 def _():
     import json
     import sqlite3
+    from time import perf_counter
 
     import marimo as mo
 
-    return json, mo, sqlite3
+    return json, mo, perf_counter, sqlite3
 
 
 @app.cell(hide_code=True)
@@ -266,10 +267,166 @@ def _(mo, sqlite3, transfer_form):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    ## 1.4 Benchmark: CSV Linear Scan vs. Indexed SQLite Lookup
+
+    Flat CSV files require scanning row by row until a match is found. Databases maintain **B-tree indexes** that jump straight to matching keys in logarithmic time. Pick a synthetic dataset size below to time looking up a record near the end of the dataset:
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    lookup_rows = mo.ui.dropdown(
+        options={"10,000 rows": 10_000, "50,000 rows": 50_000, "100,000 rows": 100_000},
+        value="50,000 rows",
+        label="Synthetic dataset size",
+    )
+    lookup_rows
+    return (lookup_rows,)
+
+
+@app.cell
+def _(lookup_rows, mo, perf_counter, sqlite3):
+    _n = int(lookup_rows.value)
+    _target_key = f"ITEM-{_n - 1:06d}"
+
+    # 1. In-memory CSV-style row list (linear scan)
+    _csv_lines = [f"ITEM-{i:06d},Category-{i % 5},{100 + (i % 50)}" for i in range(_n)]
+    _t0 = perf_counter()
+    _csv_match = None
+    for _line in _csv_lines:
+        _parts = _line.split(",")
+        if _parts[0] == _target_key:
+            _csv_match = _parts
+            break
+    _csv_ms = (perf_counter() - _t0) * 1000.0
+
+    # 2. Indexed SQLite table (B-tree PRIMARY KEY lookup)
+    _idx_conn = sqlite3.connect(":memory:")
+    try:
+        _idx_conn.execute(
+            "CREATE TABLE items_bench (sku TEXT PRIMARY KEY, category TEXT NOT NULL, price_cents INTEGER NOT NULL);"
+        )
+        _idx_conn.executemany(
+            "INSERT INTO items_bench VALUES (?, ?, ?);",
+            ((f"ITEM-{i:06d}", f"Category-{i % 5}", 100 + (i % 50)) for i in range(_n)),
+        )
+        _t1 = perf_counter()
+        _db_match = _idx_conn.execute(
+            "SELECT sku, category, price_cents FROM items_bench WHERE sku = ?;",
+            (_target_key,),
+        ).fetchone()
+        _db_ms = (perf_counter() - _t1) * 1000.0
+    finally:
+        _idx_conn.close()
+
+    _rows = [
+        {
+            "Method": "CSV Linear Scan (split + compare)",
+            "Target Found": str(_csv_match is not None),
+            "Lookup Time (ms)": round(_csv_ms, 4),
+        },
+        {
+            "Method": "SQLite B-Tree Primary Key Index",
+            "Target Found": str(_db_match is not None),
+            "Lookup Time (ms)": round(_db_ms, 4),
+        },
+    ]
+    _speedup = round(_csv_ms / max(_db_ms, 1e-6), 1)
+    mo.vstack([
+        mo.callout(
+            mo.md(
+                f"Searched **{_n:,} synthetic records** for `{_target_key}`: indexed SQLite lookup took **{_db_ms:.4f} ms** vs. **{_csv_ms:.4f} ms** for linear CSV scanning (~**{_speedup}x** faster)."
+            ),
+            kind="success",
+        ),
+        mo.ui.table(_rows, selection=None),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 1.5 Concept Check
+
+    Test your understanding of Module 1 before moving on:
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    m1_q1 = mo.ui.radio(
+        options={
+            "Last writer silently overwrites the other process's edits or corrupts the file": "corrupt",
+            "The OS automatically merges conflicting CSV rows using ACID isolation": "os_merge",
+            "CSV files automatically enforce CHECK constraints on concurrent edits": "csv_check",
+        },
+        value=None,
+        label="1. What happens when two application processes rewrite the same shared CSV file concurrently?",
+    )
+    m1_q2 = mo.ui.radio(
+        options={
+            "Isolation — readers see uncommitted balances mid-transfer": "isolation",
+            "Atomicity — both debit and credit succeed together, or neither persists": "atomicity",
+            "Durability — data is compressed on disk using columnar encoding": "durability",
+        },
+        value=None,
+        label="2. Which ACID property guarantees that a failed credit-transfer step leaves both accounts unchanged?",
+    )
+    mo.vstack([m1_q1, m1_q2])
+    return m1_q1, m1_q2
+
+
+@app.cell
+def _(m1_q1, m1_q2, mo):
+    _feedback = []
+    if m1_q1.value is None:
+        _feedback.append(mo.callout(mo.md("**Q1:** Select an answer above."), kind="info"))
+    elif m1_q1.value == "corrupt":
+        _feedback.append(
+            mo.callout(
+                mo.md("**Q1 Correct:** Flat files lack concurrency control, so simultaneous rewrites overwrite or truncate data."),
+                kind="success",
+            )
+        )
+    else:
+        _feedback.append(
+            mo.callout(
+                mo.md("**Q1 Review:** Operating systems do not merge CSV rows or enforce SQL constraints—without a database, concurrent writers clobber or corrupt files."),
+                kind="warn",
+            )
+        )
+
+    if m1_q2.value is None:
+        _feedback.append(mo.callout(mo.md("**Q2:** Select an answer above."), kind="info"))
+    elif m1_q2.value == "atomicity":
+        _feedback.append(
+            mo.callout(
+                mo.md("**Q2 Correct:** Atomicity ensures all operations in a transaction commit together or roll back together."),
+                kind="success",
+            )
+        )
+    else:
+        _feedback.append(
+            mo.callout(
+                mo.md("**Q2 Review:** Rolling back a partial failure so neither debit nor credit persists is **Atomicity**."),
+                kind="warn",
+            )
+        )
+
+    mo.vstack(_feedback)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
-    ### TODO: Optional Deeper Explorations
-    - **TODO (Exercise):** Explain why checking `balance >= amount` in Python *before* starting a transaction is unsafe under concurrency without database-level constraints or transactions.
-    - **Next Module:** Open `2 - Relational Databases/02_relational_databases.py` for an engine tour and ~2 hours of hands-on read-only SQL.
+    ### Further Exploration & Next Module
+    - **Practice Idea:** Try lowering the transfer slider to `1100` in Section 1.3 and observe how `CHECK (balance_credits >= 0)` rejects the update before `COMMIT` can happen.
+    - **Next Module:** Open `2 - Relational Databases/02_relational_databases.py` for an engine tour and hands-on read-only SQL.
     """)
     return
 

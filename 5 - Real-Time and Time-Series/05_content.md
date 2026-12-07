@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `05_real_time_and_time_series.py`  
-**Estimated Effort:** 2.5 hours
+**Estimated Effort:** 1.0 hour
 
 ## Overview & Learning Objectives
 
@@ -23,7 +23,7 @@ By the end of this module, you will be able to:
 | 5.2 | Time-series databases (`InfluxDB`, `TimescaleDB`) |
 | 5.3 | In-memory caches and streaming logs |
 | 5.4 | Offline IoT telemetry downsampling demo (`NumPy` + `SQLite`) |
-| 5.5 | TODO / Deeper exploration ideas |
+| 5.5 | Time-series compression & high-cardinality tag pitfalls |
 
 ---
 
@@ -48,7 +48,9 @@ Time-series workloads share a predictable pattern: millions of timestamped measu
 
 ---
 
-## 5.5 TODO: Deeper Material
+## 5.5 Time-Series Compression & High-Cardinality Tag Pitfalls
 
-- **TODO:** Explain time-series delta-of-delta timestamp compression and Gorilla float encoding.
-- **TODO:** Show how high-cardinality tags (like raw UUIDs inside metric tags) can cause index memory blowups in time-series stores.
+- **Why time-series compression is so effective:** Monotonic timestamps compress cleanly using **delta-of-delta encoding**, and slowly changing floating-point sensor values compress tightly with XOR/Gorilla-style encoding inside columnar chunks.
+- **Watch out for high-cardinality tags:** Tags are indexed in memory for fast filtering (`device_id`, `region`). Putting unbounded values like `request_uuid` or `trace_id` into a tag column causes index cardinality explosions and out-of-memory failures—store high-cardinality IDs as unindexed fields instead.
+
+**Next Step:** Open `6 - Analytical Databases/06_analytical_databases.py` to explore OLTP vs. OLAP and columnar analytics.

@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Databases: Choosing the Right Database — Goliath Research Academy  
 **Implementation File:** `08_cloud_and_serverless.py`  
-**Estimated Effort:** 2.0 hours
+**Estimated Effort:** 0.75 hours
 
 ## Overview & Learning Objectives
 
@@ -24,7 +24,7 @@ By the end of this module, you will be able to:
 | 8.2 | Cloud cost models (provisioned vs. serverless) |
 | 8.3 | Database branching (`Neon`) |
 | 8.4 | Interactive workload & hosting decision matrix |
-| 8.5 | TODO / Deeper exploration ideas |
+| 8.5 | Scale & architecture inflection points |
 
 ---
 
@@ -48,7 +48,14 @@ Traditional databases treat staging copies as slow dump-and-restore jobs. **Neon
 
 ---
 
-## 8.5 TODO: Deeper Material
+## 8.5 Scale & Architecture Inflection Points
 
-- **TODO:** Model monthly egress and cross-AZ replication transfer fees in a multi-region cloud architecture.
-- **Next Module:** Open `9 - Security, Privacy and Governance/09_security_privacy_and_governance.py`.
+Most projects do not start at web scale. A clean progression avoids premature infrastructure:
+| Stage | Typical Architecture | Trigger to Move Up |
+| --- | --- | --- |
+| **1. Local / Single-Node** | Embedded **SQLite** (single file, WAL mode) | Multiple concurrent app servers need shared network writes or client/server RBAC |
+| **2. Core Production** | Single **Managed PostgreSQL** (multi-model: `JSONB`, `tsvector`, `pgvector`) | Heavy read traffic or regional latency saturates one primary instance |
+| **3. Scaled OLTP** | Primary + **Read Replicas**, table partitioning, and **Redis** hot cache | Multi-million-row BI scans slow live customer transactions |
+| **4. Analytical / Specialized** | Dedicated **OLAP** (`DuckDB` + `Parquet` / `Snowflake` / `BigQuery`) or specialized time-series/search stores | Workload physically outgrows general-purpose row storage |
+
+**Next Step:** Open `9 - Security, Privacy and Governance/09_security_privacy_and_governance.py` to review access control, backups, and regulatory compliance.

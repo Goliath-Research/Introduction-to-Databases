@@ -72,29 +72,31 @@ def _(mo, needs_branching, ops_team, strict_onprem, traffic_pattern):
     }
 
     if strict_onprem.value:
-        _scores["Self-Hosted (VM / Containers)"] += 10
+        _scores["Self-Hosted (VM / Containers)"] += 15
     else:
         _scores["Managed Provisioned (e.g., RDS / Cloud SQL)"] += 3
         _scores["Serverless Branching (e.g., Neon)"] += 3
 
     if ops_team.value.startswith("Small"):
         _scores["Managed Provisioned (e.g., RDS / Cloud SQL)"] += 4
-        _scores["Serverless Branching (e.g., Neon)"] += 5
+        _scores["Serverless Branching (e.g., Neon)"] += 4
     else:
         _scores["Self-Hosted (VM / Containers)"] += 4
         _scores["Managed Provisioned (e.g., RDS / Cloud SQL)"] += 3
 
     if traffic_pattern.value == "Intermittent / Dev & Preview":
-        _scores["Serverless Branching (e.g., Neon)"] += 5
+        _scores["Serverless Branching (e.g., Neon)"] += 6
+        _scores["Managed Provisioned (e.g., RDS / Cloud SQL)"] += 1
     elif traffic_pattern.value == "Steady 24/7 Production":
-        _scores["Managed Provisioned (e.g., RDS / Cloud SQL)"] += 5
-        _scores["Self-Hosted (VM / Containers)"] += 3
+        _scores["Managed Provisioned (e.g., RDS / Cloud SQL)"] += 7
+        _scores["Self-Hosted (VM / Containers)"] += 4
+        _scores["Serverless Branching (e.g., Neon)"] += 1
     else:
-        _scores["Serverless Branching (e.g., Neon)"] += 4
+        _scores["Serverless Branching (e.g., Neon)"] += 5
         _scores["Managed Provisioned (e.g., RDS / Cloud SQL)"] += 2
 
     if needs_branching.value:
-        _scores["Serverless Branching (e.g., Neon)"] += 5
+        _scores["Serverless Branching (e.g., Neon)"] += 3
 
     _ranked = sorted(
         [
@@ -130,7 +132,67 @@ def _(mo, needs_branching, ops_team, strict_onprem, traffic_pattern):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 8.2 Summary Decision Matrix
+    ## 8.2 Provisioned vs. Serverless Monthly Cost Break-Even Estimator
+
+    Serverless billing charges a higher rate *per active compute hour* (e.g., `$0.35/hr`) while scaling to zero when idle; provisioned instances charge a lower hourly rate *for all 730 hours/month* (e.g., `$0.20/hr`). Slide **Active compute hours per day** below to see where always-on provisioned becomes cheaper:
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    active_hours_per_day = mo.ui.slider(
+        start=1,
+        stop=24,
+        step=1,
+        value=8,
+        label="Active database hours per day",
+        show_value=True,
+    )
+    active_hours_per_day
+    return (active_hours_per_day,)
+
+
+@app.cell
+def _(active_hours_per_day, mo):
+    _hrs_day = int(active_hours_per_day.value)
+    _days_month = 30.4
+    _prov_rate = 0.20
+    _serv_rate = 0.35
+    _prov_month = round(_prov_rate * 24.0 * _days_month, 2)
+    _serv_month = round(_serv_rate * _hrs_day * _days_month, 2)
+    _breakeven_hrs = round((_prov_rate * 24.0) / _serv_rate, 1)
+    _cheaper = "Serverless (scale-to-zero)" if _serv_month < _prov_month else "Managed Provisioned (always-on)"
+
+    _cost_rows = [
+        {
+            "Billing Model": "Managed Provisioned (24/7 reserved)",
+            "Rate": "`$0.20` / hr (730 hrs)",
+            "Monthly Compute Estimate": f"`${_prov_month:.2f}`",
+        },
+        {
+            "Billing Model": f"Serverless ({_hrs_day} active hrs/day)",
+            "Rate": "`$0.35` / active hr",
+            "Monthly Compute Estimate": f"`${_serv_month:.2f}`",
+        },
+    ]
+    mo.vstack([
+        mo.callout(
+            mo.md(
+                f"At **{_hrs_day} active hrs/day**, **{_cheaper}** costs less (`${min(_serv_month, _prov_month):.2f}/mo`). "
+                f"Break-even point is ~**{_breakeven_hrs} active hrs/day** (above that, steady 24/7 provisioned pricing wins)."
+            ),
+            kind="info",
+        ),
+        mo.ui.table(_cost_rows, selection=None),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 8.3 Summary Decision Matrix
 
     | Criterion | Self-Hosted | Managed Provisioned | Serverless + Branching (`Neon`) |
     | --- | --- | --- | --- |
@@ -138,11 +200,89 @@ def _(mo):
     | **Idle Cost** | Pays for VM 24/7 | Pays for reserved instance 24/7 | Can scale to zero on idle |
     | **PR / Staging Copies** | Slow dump & restore | Snapshot restore (minutes) | Copy-on-write branch (seconds) |
     | **Air-Gapped / Custom Kernel** | Yes | No | No |
+    """)
+    return
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## 8.4 Concept Check
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    m8_q1 = mo.ui.radio(
+        options={
+            "Managed provisioned — steady 24/7 utilization exceeds serverless break-even hours and avoids cold starts": "provisioned",
+            "Serverless scale-to-zero — guaranteed to be cheaper even at 100% continuous 24/7 traffic": "serverless",
+            "Self-hosted on a laptop": "laptop",
+        },
+        value=None,
+        label="1. A SaaS production database stays busy 24 hours a day with steady traffic and a small engineering team. Which cost/hosting model usually wins?",
+    )
+    m8_q2 = mo.ui.radio(
+        options={
+            "It creates isolated copy-on-write DB endpoints in seconds without duplicating gigabytes of unchanged data pages": "cow",
+            "It disables schema migrations in staging": "no_mig",
+            "It converts PostgreSQL into a flat CSV file": "csv",
+        },
+        value=None,
+        label="2. How does Neon database branching improve CI pipelines and pull-request previews?",
+    )
+    mo.vstack([m8_q1, m8_q2])
+    return m8_q1, m8_q2
+
+
+@app.cell
+def _(m8_q1, m8_q2, mo):
+    _checks = []
+    if m8_q1.value is None:
+        _checks.append(mo.callout(mo.md("**Q1:** Select an answer above."), kind="info"))
+    elif m8_q1.value == "provisioned":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Correct:** Always-on 24/7 workloads get better unit pricing and predictable latency on managed provisioned instances."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q1 Review:** Serverless shines on intermittent/spiky workloads; steady 24/7 traffic favors **Managed Provisioned**."),
+                kind="warn",
+            )
+        )
+
+    if m8_q2.value is None:
+        _checks.append(mo.callout(mo.md("**Q2:** Select an answer above."), kind="info"))
+    elif m8_q2.value == "cow":
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Correct:** Copy-on-write page storage lets every PR or migration test run against an isolated branch in seconds."),
+                kind="success",
+            )
+        )
+    else:
+        _checks.append(
+            mo.callout(
+                mo.md("**Q2 Review:** Copy-on-write branching isolates schema and data changes cheaply without full dump/restore copies."),
+                kind="warn",
+            )
+        )
+
+    mo.vstack(_checks)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
-    ### TODO: Optional Deeper Explorations
-    - **TODO:** Estimate monthly cost break-even hours comparing an always-on instance vs. serverless active compute-hours.
-    - **Next Module:** Open `9 - Security, Privacy and Governance/09_security_privacy_and_governance.py`.
+    ### Next Module
+    - Open `9 - Security, Privacy and Governance/09_security_privacy_and_governance.py` to review access control, backups, and regulatory compliance.
     """)
     return
 
