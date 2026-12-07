@@ -121,7 +121,7 @@ All notebooks run offline without external databases, accounts, or API keys.
 
 ## 5. Course Series & Follow-On Courses
 
-This survey leads directly into the hands-on **Relational Databases with Python** track (covering SQLite, PostgreSQL, DuckDB, SQLAlchemy, and Exograph):
+This survey leads directly into the hands-on **Relational Databases with Python** track (covering SQLite, PostgreSQL, DuckDB, SQLAlchemy, and Exograph). The track's catalog of standalone courses lives in [Relational-Databases](https://github.com/Goliath-Research/Relational-Databases). Each course can be taken on its own; the numbering below is the suggested order.
 
 0. **Introduction to Databases: Choosing the Right Database** — this repository
 1. [SQLite with Python: Relational Database Foundations](https://github.com/Goliath-Research/SQLite-with-Python)
