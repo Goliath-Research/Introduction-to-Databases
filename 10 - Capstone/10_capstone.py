@@ -1,7 +1,10 @@
 import marimo
 
-__generated_with = "0.26.1"
-app = marimo.App(width="medium", app_title="Module 10: Database Architecture Capstone")
+__generated_with = "0.23.9"
+app = marimo.App(
+    width="medium",
+    app_title="Module 10: Database Architecture Capstone",
+)
 
 
 @app.cell
@@ -28,7 +31,7 @@ def _(mo):
         mo.md("## Database Selection Flowchart"),
         mo.mermaid(
             """
-flowchart TD
+    flowchart TD
     start["Identify Primary Workload"] --> shape{"Core Access Pattern?"}
     shape -- "ACID Transactions & Joins" --> scale{"Single-Node / Embedded?"}
     scale -- "Yes" --> sqlite["SQLite"]
@@ -40,7 +43,7 @@ flowchart TD
     shape -- "Semantic / RAG Vector Search" --> vec{"Need Relational RBAC\\nin Same DB?"}
     vec -- "Yes" --> pgvec["PostgreSQL + pgvector"]
     vec -- "No (Billion-Scale / SaaS)" --> vdb["Pinecone / Milvus"]
-"""
+    """
         ),
     ])
     return
