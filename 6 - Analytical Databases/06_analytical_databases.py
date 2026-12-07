@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.26.1"
+__generated_with = "0.23.9"
 app = marimo.App(width="medium", app_title="Module 6: Analytical Databases")
 
 
