@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.26.1"
+__generated_with = "0.23.9"
 app = marimo.App(width="medium", app_title="Module 7: Vector Databases for AI")
 
 
@@ -146,7 +146,16 @@ def _(mo):
 
 
 @app.cell
-def _(CORPUS, DOC_MATRIX, category_filter, custom_query, embed_text, mo, np, query_preset, top_k):
+def _(
+    CORPUS,
+    DOC_MATRIX,
+    category_filter,
+    custom_query,
+    embed_text,
+    mo,
+    query_preset,
+    top_k,
+):
     _q_text = custom_query.value.strip() or query_preset.value
     _q_vec = embed_text(_q_text)
     _scores = DOC_MATRIX @ _q_vec
