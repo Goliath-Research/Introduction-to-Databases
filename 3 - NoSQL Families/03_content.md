@@ -31,6 +31,19 @@ By the end of this module, you will be able to:
 | 3.6 | Full-text search engines (`Elasticsearch`, `OpenSearch`, `Meilisearch` vs. `PostgreSQL`) |
 | 3.7 | When NoSQL is the wrong fit & quorum design (`W + R > N`) |
 
+
+### Notebook Lab Map
+
+The notebook (`03_nosql_families.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 3.1 | Explore the Four NoSQL Data Models Offline |
+| Lab 3.2 | Interactive CAP Theorem & Eventual Consistency Simulator |
+| Lab 3.3 | Quorum Consistency Calculator (`W + R > N`) |
+| Lab 3.4 | When NoSQL Is the Wrong Choice (and Full-Text Search) |
+| Lab 3.5 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations

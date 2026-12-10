@@ -27,6 +27,17 @@ By the end of this module, you will be able to:
 | 7.5 | Offline NumPy vector similarity demo |
 | 7.6 | Pre-filtering vs. post-filtering & hybrid search (`BM25` + `RRF`) |
 
+
+### Notebook Lab Map
+
+The notebook (`07_vector_databases_for_ai.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 7.1 | Offline NumPy Cosine Similarity & RAG Retrieval Demo |
+| Lab 7.2 | Vector Engine Comparison |
+| Lab 7.3 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations

@@ -30,7 +30,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3.1 Explore the Four NoSQL Data Models Offline
+    ## Lab 3.1 Explore the Four NoSQL Data Models Offline
 
     Every NoSQL family organizes the same underlying domain differently in Python memory. Select a family below to inspect its representation and run a sample lookup.
     """)
@@ -136,7 +136,7 @@ def _(family_select, json, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3.2 Interactive CAP Theorem & Eventual Consistency Simulator
+    ## Lab 3.2 Interactive CAP Theorem & Eventual Consistency Simulator
 
     Suppose two database replicas (`Node A` and `Node B`) hold `stock_units = 5`. A write updates `Node A` to `stock_units = 4`. Choose a network condition below:
     """)
@@ -196,7 +196,7 @@ def _(cap_mode, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3.3 Quorum Consistency Calculator (`W + R > N`)
+    ## Lab 3.3 Quorum Consistency Calculator (`W + R > N`)
 
     In replicated stores (such as Cassandra or Dynamo-style rings), `N` is the replication factor, `W` is how many replicas must acknowledge a write, and `R` is how many replicas are queried on a read. Adjust the sliders below:
     """)
@@ -235,7 +235,7 @@ def _(mo, q_n, q_r, q_w):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3.4 When NoSQL Is the Wrong Choice (and Full-Text Search)
+    ## Lab 3.4 When NoSQL Is the Wrong Choice (and Full-Text Search)
 
     | Scenario | Why NoSQL Hurts (or What to Use) | Better Fit |
     | --- | --- | --- |
@@ -250,7 +250,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 3.5 Concept Check
+    ## Lab 3.5 Concept Check
     """)
     return
 
@@ -316,7 +316,15 @@ def _(m3_q1, m3_q2, mo):
             )
         )
 
-    mo.vstack(_checks)
+    _correct = sum([m3_q1.value == "graph", m3_q2.value == "cp"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_checks, _score])
     return
 
 

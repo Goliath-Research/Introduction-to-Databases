@@ -24,6 +24,16 @@ By the end of this module, you will be able to:
 | 10.3 | Assessment rubric & written justification template |
 | 10.4 | Bridge to *Relational Databases with Python* |
 
+
+### Notebook Lab Map
+
+The notebook (`10_capstone.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 10.1 | Four-Scenario Decision Workbook |
+| Lab 10.2 | Ready for the Hands-On Track? |
+
 ---
 
 ## Detailed Section Explanations

@@ -52,7 +52,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 10.1 Four-Scenario Decision Workbook
+    ## Lab 10.1 Four-Scenario Decision Workbook
     """)
     return
 
@@ -267,7 +267,7 @@ def _(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 10.3 Ready for the Hands-On Track?
+    ## Lab 10.2 Ready for the Hands-On Track?
 
     Continue to **Relational Databases with Python**:
     1. **Course 1 — `SQLite-with-Python`:** Relational foundations, normalization (1NF–3NF), SQL, B-tree indexes, window functions, and Python integration.

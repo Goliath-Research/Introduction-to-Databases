@@ -34,7 +34,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1.1 Structured, Semi-Structured, and Unstructured Data
+    ## Lab 1.1 Structured, Semi-Structured, and Unstructured Data
 
     Pick a data shape below to inspect a synthetic example and see how storage engines treat it.
     """)
@@ -106,7 +106,7 @@ def _(data_shape, json, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1.2 Why Databases vs. Spreadsheets & Flat Files
+    ## Lab 1.2 Why Databases vs. Spreadsheets & Flat Files
 
     Spreadsheets and CSV exports shine for one-off human inspection, but databases solve five core engineering problems:
     """)
@@ -178,7 +178,7 @@ def _(mo, sqlite3):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1.3 Transactions and ACID in Plain Terms
+    ## Lab 1.3 Transactions and ACID in Plain Terms
 
     - **Atomicity:** All steps in a transaction succeed together, or all are undone (`ROLLBACK`).
     - **Consistency:** Constraints (`CHECK`, `UNIQUE`, foreign keys) remain valid before and after every transaction.
@@ -285,7 +285,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1.4 Benchmark: CSV Linear Scan vs. Indexed SQLite Lookup
+    ## Lab 1.4 Benchmark: CSV Linear Scan vs. Indexed SQLite Lookup
 
     Flat CSV files require scanning row by row until a match is found. Databases maintain **B-tree indexes** that jump straight to matching keys in logarithmic time. Pick a synthetic dataset size below to time looking up a record near the end of the dataset:
     """)
@@ -310,14 +310,21 @@ def _(lookup_rows, mo, perf_counter, sqlite3):
 
     # 1. In-memory CSV-style row list (linear scan)
     _csv_lines = [f"ITEM-{i:06d},Category-{i % 5},{100 + (i % 50)}" for i in range(_n)]
-    _t0 = perf_counter()
-    _csv_match = None
-    for _line in _csv_lines:
-        _parts = _line.split(",")
-        if _parts[0] == _target_key:
-            _csv_match = _parts
-            break
-    _csv_ms = (perf_counter() - _t0) * 1000.0
+    _runs = 7  # repeat each lookup and report the median, since single sub-millisecond timings are noisy
+
+    def _csv_scan():
+        for _line in _csv_lines:
+            _parts = _line.split(",")
+            if _parts[0] == _target_key:
+                return _parts
+        return None
+
+    _csv_times = []
+    for _ in range(_runs):
+        _t0 = perf_counter()
+        _csv_match = _csv_scan()
+        _csv_times.append((perf_counter() - _t0) * 1000.0)
+    _csv_ms = sorted(_csv_times)[_runs // 2]
 
     # 2. Indexed SQLite table (B-tree PRIMARY KEY lookup)
     _idx_conn = sqlite3.connect(":memory:")
@@ -329,12 +336,15 @@ def _(lookup_rows, mo, perf_counter, sqlite3):
             "INSERT INTO items_bench VALUES (?, ?, ?);",
             ((f"ITEM-{i:06d}", f"Category-{i % 5}", 100 + (i % 50)) for i in range(_n)),
         )
-        _t1 = perf_counter()
-        _db_match = _idx_conn.execute(
-            "SELECT sku, category, price_cents FROM items_bench WHERE sku = ?;",
-            (_target_key,),
-        ).fetchone()
-        _db_ms = (perf_counter() - _t1) * 1000.0
+        _db_times = []
+        for _ in range(_runs):
+            _t1 = perf_counter()
+            _db_match = _idx_conn.execute(
+                "SELECT sku, category, price_cents FROM items_bench WHERE sku = ?;",
+                (_target_key,),
+            ).fetchone()
+            _db_times.append((perf_counter() - _t1) * 1000.0)
+        _db_ms = sorted(_db_times)[_runs // 2]
     finally:
         _idx_conn.close()
 
@@ -342,21 +352,31 @@ def _(lookup_rows, mo, perf_counter, sqlite3):
         {
             "Method": "CSV Linear Scan (split + compare)",
             "Target Found": str(_csv_match is not None),
-            "Lookup Time (ms)": round(_csv_ms, 4),
+            "Median Lookup Time (ms)": round(_csv_ms, 4),
         },
         {
             "Method": "SQLite B-Tree Primary Key Index",
             "Target Found": str(_db_match is not None),
-            "Lookup Time (ms)": round(_db_ms, 4),
+            "Median Lookup Time (ms)": round(_db_ms, 4),
         },
     ]
-    _speedup = round(_csv_ms / max(_db_ms, 1e-6), 1)
+    if _db_ms < _csv_ms:
+        _verdict = f"The indexed lookup was ~**{_csv_ms / max(_db_ms, 1e-6):.1f}x** faster on this run."
+        _kind = "success"
+    else:
+        _verdict = (
+            "The linear scan was not slower on this run. At small sizes, fixed per-query overhead can dominate; "
+            "try a larger dataset and the gap should open up as scan time grows with row count."
+        )
+        _kind = "info"
     mo.vstack([
         mo.callout(
             mo.md(
-                f"Searched **{_n:,} synthetic records** for `{_target_key}`: indexed SQLite lookup took **{_db_ms:.4f} ms** vs. **{_csv_ms:.4f} ms** for linear CSV scanning (~**{_speedup}x** faster)."
+                f"Searched **{_n:,} synthetic records** for `{_target_key}` ({_runs} runs each, median shown): "
+                f"indexed SQLite **{_db_ms:.4f} ms** vs. linear CSV scan **{_csv_ms:.4f} ms**. {_verdict} "
+                "Timing excludes the one-time cost of loading the table and building the index."
             ),
-            kind="success",
+            kind=_kind,
         ),
         mo.ui.table(_rows, selection=None),
     ])
@@ -366,7 +386,7 @@ def _(lookup_rows, mo, perf_counter, sqlite3):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 1.5 Concept Check
+    ## Lab 1.5 Concept Check
 
     Test your understanding of Module 1 before moving on:
     """)
@@ -434,7 +454,15 @@ def _(m1_q1, m1_q2, mo):
             )
         )
 
-    mo.vstack(_feedback)
+    _correct = sum([m1_q1.value == "corrupt", m1_q2.value == "atomicity"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_feedback, _score])
     return
 
 
@@ -443,7 +471,7 @@ def _(mo):
     mo.md(r"""
     ---
     ### Further Exploration & Next Module
-    - **Practice Idea:** Try lowering the transfer slider to `1100` in Section 1.3 and observe how `CHECK (balance_credits >= 0)` rejects the update before `COMMIT` can happen.
+    - **Practice Idea:** Try raising the transfer slider to `1100` (or higher) in Section 1.3 and observe how `CHECK (balance_credits >= 0)` rejects the update before `COMMIT` can happen.
     - **Next Module:** Open `2 - Relational Databases/02_relational_databases.py` for an engine tour and hands-on read-only SQL.
     """)
     return

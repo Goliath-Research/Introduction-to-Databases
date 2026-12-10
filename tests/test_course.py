@@ -100,10 +100,57 @@ def test_module_2_sql_graders_accept_reference_solutions() -> None:
     ref_solutions = defs["REFERENCE_SOLUTIONS"]
     check_sql = defs["check_sql_exercise"]
 
-    assert set(ref_solutions) == {"lesson_1", "lesson_2", "lesson_3", "lesson_4"}
+    assert set(ref_solutions) == {
+        "lesson_1",
+        "lesson_1_distinct",
+        "lesson_2",
+        "lesson_2_null_like",
+        "lesson_2_precedence",
+        "lesson_3",
+        "lesson_3_where_having",
+        "lesson_4_inner",
+        "lesson_4",
+    }
     for exercise_id, sql in ref_solutions.items():
         passed, msg = check_sql(exercise_id, sql)
         assert passed, f"Reference solution failed for {exercise_id}: {msg}"
 
         wrong_passed, _ = check_sql(exercise_id, "SELECT 1 AS wrong;")
         assert not wrong_passed, f"Grader unexpectedly accepted wrong query for {exercise_id}"
+
+        starter_passed, _ = check_sql(exercise_id, defs["STARTERS"][exercise_id])
+        assert not starter_passed, f"Starter query should not already pass {exercise_id}"
+
+
+def test_module_2_hidden_dataset_rejects_hard_coded_answers() -> None:
+    notebook_path = REPO_ROOT / "2 - Relational Databases" / "02_relational_databases.py"
+    spec = importlib.util.spec_from_file_location(notebook_path.stem, notebook_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    _, defs = module.app.run()
+    ref_solutions = defs["REFERENCE_SOLUTIONS"]
+    check_sql = defs["check_sql_exercise"]
+    run_sql = defs["run_readonly_sql"]
+
+    for exercise_id, sql in ref_solutions.items():
+        cols, sample_rows, _ = run_sql(sql, "sample")
+        _, hidden_rows, _ = run_sql(sql, "hidden")
+        assert sample_rows and hidden_rows, f"{exercise_id} must return rows on both datasets"
+        assert sample_rows != hidden_rows, f"Hidden dataset must change the answer for {exercise_id}"
+
+        # Build a query that returns the sample answer as literal values; it must not pass.
+        def _literal(value: object) -> str:
+            if value is None:
+                return "NULL"
+            if isinstance(value, str):
+                return "'" + value.replace("'", "''") + "'"
+            return repr(value)
+
+        selects = [
+            "SELECT " + ", ".join(f"{_literal(row[c])} AS {c}" for c in cols) for row in sample_rows
+        ]
+        hard_coded = " UNION ALL ".join(selects)
+        passed, _ = check_sql(exercise_id, hard_coded)
+        assert not passed, f"Hard-coded answer unexpectedly passed {exercise_id}"

@@ -102,18 +102,20 @@ def _(np, re):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    ## 7.1 Offline NumPy Cosine Similarity & RAG Retrieval Demo
+    mo.vstack([
+        mo.md(r"""
+        ## Lab 7.1 Offline NumPy Cosine Similarity & RAG Retrieval Demo
 
-    Pick a sample question (or type your own keywords), choose `top_k`, and optionally apply a metadata filter (`category`). Notice how vector search retrieves the closest conceptual chunks via `DOC_MATRIX @ query_vec`:
-    """)
-    mo.callout(
-        mo.md(
-            "**Simulator Note:** To run 100% offline with zero ML model downloads, `embed_text()` below is a **simplified keyword-projection toy model** over 8 handcrafted concept axes. "
-            "In production, neural embedding models (384–1,536+ dimensions) map unseen synonyms (such as *\"automobile\"* and *\"car\"*) close together in vector space."
+        Pick a sample question (or type your own keywords), choose `top_k`, and optionally apply a metadata filter (`category`). Notice how vector search retrieves the closest conceptual chunks via `DOC_MATRIX @ query_vec`:
+        """),
+        mo.callout(
+            mo.md(
+                "**Simulator Note:** To run 100% offline with zero ML model downloads, `embed_text()` below is a **simplified keyword-projection toy model** over 8 handcrafted concept axes. "
+                "In production, neural embedding models (384–1,536+ dimensions) map unseen synonyms (such as *\"automobile\"* and *\"car\"*) close together in vector space."
+            ),
+            kind="warn",
         ),
-        kind="warn",
-    )
+    ])
     return
 
 
@@ -195,7 +197,7 @@ def _(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 7.2 Vector Engine Comparison
+    ## Lab 7.2 Vector Engine Comparison
 
     | Option | Architecture | Metadata & Transactions | Best Fit |
     | --- | --- | --- | --- |
@@ -209,7 +211,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 7.3 Concept Check
+    ## Lab 7.3 Concept Check
     """)
     return
 
@@ -275,7 +277,15 @@ def _(m7_q1, m7_q2, mo):
             )
         )
 
-    mo.vstack(_checks)
+    _correct = sum([m7_q1.value == "pgvector", m7_q2.value == "prefilter"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_checks, _score])
     return
 
 

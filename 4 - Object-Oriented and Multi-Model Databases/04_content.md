@@ -24,6 +24,18 @@ By the end of this module, you will be able to:
 | 4.3 | Multi-model databases: PostgreSQL and Azure Cosmos DB |
 | 4.4 | The polyglot persistence tax & "Default to PostgreSQL" rule |
 
+
+### Notebook Lab Map
+
+The notebook (`04_object_oriented_and_multi_model.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 4.1 | Object Graph vs. Relational Tables (Why ORMs Won) |
+| Lab 4.2 | Comparing Paradigms & Multi-Model Engines |
+| Lab 4.3 | The Polyglot Persistence Tax & "Default to PostgreSQL" |
+| Lab 4.4 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations

@@ -63,7 +63,7 @@ def _(np, sqlite3):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 5.1 Interactive Telemetry Downsampling & Spike Detector
+    ## Lab 5.1 Interactive Telemetry Downsampling & Spike Detector
 
     Time-series stores compress raw per-second or per-minute ticks into rollup buckets (`5m`, `15m`, `60m`) so dashboards load instantly while keeping anomaly `MAX` spikes visible. Adjust the controls below:
     """)
@@ -144,7 +144,7 @@ def _(bucket_minutes, mo, spike_threshold, telemetry_conn):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 5.2 Real-Time & Time-Series Landscape
+    ## Lab 5.2 Real-Time & Time-Series Landscape
 
     | Engine | Category | Core Strength | Watch-Out |
     | --- | --- | --- | --- |
@@ -159,7 +159,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 5.3 Concept Check
+    ## Lab 5.3 Concept Check
     """)
     return
 
@@ -225,7 +225,15 @@ def _(m5_q1, m5_q2, mo):
             )
         )
 
-    mo.vstack(_checks)
+    _correct = sum([m5_q1.value == "timeseries", m5_q2.value == "cardinality"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_checks, _score])
     return
 
 

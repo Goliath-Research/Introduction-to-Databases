@@ -31,7 +31,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 4.1 Object Graph vs. Relational Tables (Why ORMs Won)
+    ## Lab 4.1 Object Graph vs. Relational Tables (Why ORMs Won)
 
     Application code naturally thinks in nested objects (`SampleOrder` containing a `list[SampleLine]`). An ORM translates that object tree into normalized relational rows—preserving SQL interoperability, multi-language access, and schema governance.
     """)
@@ -125,7 +125,7 @@ def _(json, mo, sqlite3):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 4.2 Comparing Paradigms & Multi-Model Engines
+    ## Lab 4.2 Comparing Paradigms & Multi-Model Engines
     """)
     return
 
@@ -165,7 +165,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 4.3 The Polyglot Persistence Tax & "Default to PostgreSQL"
+    ## Lab 4.3 The Polyglot Persistence Tax & "Default to PostgreSQL"
 
     Every additional database engine in your architecture adds **dual-write sync complexity**, separate **backups and access controls**, and extra **operational overhead**.
 
@@ -181,7 +181,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 4.4 Concept Check
+    ## Lab 4.4 Concept Check
     """)
     return
 
@@ -247,7 +247,15 @@ def _(m4_q1, m4_q2, mo):
             )
         )
 
-    mo.vstack(_checks)
+    _correct = sum([m4_q1.value == "oodbms_lockin", m4_q2.value == "pg_jsonb"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_checks, _score])
     return
 
 

@@ -25,6 +25,20 @@ By the end of this module, you will be able to:
 | 2.4 | Read-only SQL Lab: Aggregations (`GROUP BY` / `HAVING`) and `JOIN`s |
 | 2.5 | Next steps & bridge to *SQLite with Python* |
 
+
+### Notebook Lab Map
+
+The notebook (`02_relational_databases.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 2.1 | Relational Keys & Schema Overview |
+| Lab 2.2 | Tour of Major Relational Engines |
+| Lab 2.3 | SQL Lab, Lesson 1: `SELECT`, Expressions, and `DISTINCT` |
+| Lab 2.4 | SQL Lab, Lesson 2: `WHERE`, `AND`/`OR`, `IN`, `BETWEEN`, `LIKE`, and `IS NULL` |
+| Lab 2.5 | SQL Lab, Lesson 3: Aggregates, `GROUP BY`, and `HAVING` |
+| Lab 2.6 | SQL Lab, Lesson 4: `INNER JOIN` vs. `LEFT JOIN` |
+
 ---
 
 ## Detailed Section Explanations
@@ -53,19 +67,22 @@ erDiagram
 - **MySQL & MariaDB:** Widely deployed open-source client/server RDBMS popular across web applications (LAMP stack, SaaS backends). MariaDB forked from MySQL to stay fully community-governed with additional storage engines.
 - **Microsoft SQL Server:** Enterprise relational server deeply integrated with Windows, Azure, .NET, T-SQL, and BI tooling.
 - **Oracle Database:** Long-standing enterprise RDBMS powering high-volume mission-critical banking, ERP, and telecommunications systems with deep partitioning and clustering capabilities.
-- **Sybase (Historical Lineage):** Pioneered commercial client/server SQL databases in the late 1980s; Microsoft originally licensed Sybase SQL Server code for early Windows NT SQL Server before the two codebases diverged into Microsoft SQL Server and SAP Sybase ASE.
+- **Sybase (Historical Lineage):** Pioneered commercial client/server SQL databases in the late 1980s; Microsoft originally licensed Sybase SQL Server code for its first SQL Server release (on OS/2, 1989) and later ported it to Windows NT before the two codebases diverged into Microsoft SQL Server and SAP Sybase ASE.
 
 ### 2.3–2.4 Read-only SQL Lab (~1.25 hours)
 
-In `02_relational_databases.py`, every SQL cell runs against a fresh in-memory SQLite database protected by `PRAGMA query_only = ON` so you can experiment freely without modifying any files:
-1. **Lesson 1 (`SELECT`, expressions, `DISTINCT`):** Project specific columns, compute `quantity * unit_price_cents`, and remove duplicate display combinations.
-2. **Lesson 2 (`WHERE`, boolean precedence, `IN`, `BETWEEN`, `LIKE`, `IS NULL`):** Filter rows accurately and handle SQL's three-valued `NULL` logic (`IS NULL`, never `= NULL`).
-3. **Lesson 3 (`ORDER BY`, `LIMIT`, `COUNT`, `SUM`, `AVG`, `GROUP BY`, `HAVING`):** Sort deterministically with tie-breakers, separate row-level `WHERE` filters from group-level `HAVING` filters, and pay attention to row grain.
-4. **Lesson 4 (`INNER JOIN` and `LEFT JOIN`):** Combine `accounts`, `orders`, `order_lines`, and `items`, and spot unmatched parent rows (`ACCT-04` with zero orders; `SKU-104` never ordered).
+In `02_relational_databases.py`, every SQL cell runs against a fresh in-memory SQLite database protected by `PRAGMA query_only = ON`, so you can experiment freely without modifying any files. There are **nine auto-checked exercises** across four lessons:
+
+1. **Lesson 1 (`SELECT`, expressions, `DISTINCT`):** Compute a dollars column from integer cents (and avoid integer-division truncation), then remove duplicate values with `DISTINCT`.
+2. **Lesson 2 (`WHERE`, `IN`, `BETWEEN`, `LIKE`, `IS NULL`, `AND`/`OR` precedence):** Filter by category and price range, find missing values with `IS NULL` (never `= NULL`) combined with a `LIKE` pattern, and fix a query that mixes `AND` and `OR` without parentheses.
+3. **Lesson 3 (`COUNT`, `SUM`, `GROUP BY`, `HAVING`):** Summarize order lines per SKU with deterministic tie-breakers, then separate a row-level `WHERE` filter from a group-level `HAVING` filter.
+4. **Lesson 4 (`INNER JOIN` and `LEFT JOIN`):** Attach account names to orders with an `INNER JOIN`, then use a `LEFT JOIN` + `IS NULL` to find items that were never ordered (`SKU-104`) and see accounts with zero orders (`ACCT-04`).
+
+**How grading works:** Each exercise is checked on the sample data you can see **and** on a second hidden dataset with the same schema but different rows. A query passes only when it returns the expected columns and rows on both, so hard-coded answers do not pass. Reference solutions are collected in an **Answer Key** at the end of the notebook rather than next to each exercise.
 
 ---
 
 ## 2.5 Next Steps & Bridge to *SQLite with Python*
 
-- **Stretch Practice:** Join all four tables (`order_lines` -> `orders` -> `accounts` and `order_lines` -> `items`) using a Common Table Expression (`WITH order_totals AS (...)`) to calculate total spend per account.
+- **Stretch Practice (ungraded):** Use a Common Table Expression (`WITH order_totals AS (...)`) to total each order's lines, then join the result to `orders` and `accounts` to calculate total spend per account. Decide whether `ACCT-04` should appear with `0` or not at all, and pick the join type that does it.
 - **Next Step in the Series:** When you finish this survey, **Course 1: *SQLite with Python*** takes you deep into normalization (1NF–3NF), transactions, B-tree indexes, window functions, and Python `sqlite3` application development.

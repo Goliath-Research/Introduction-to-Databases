@@ -26,6 +26,19 @@ By the end of this module, you will be able to:
 | 1.4 | Transactions and ACID in plain terms |
 | 1.5 | Further exploration: WAL checkpoints and next steps |
 
+
+### Notebook Lab Map
+
+The notebook (`01_data_fundamentals.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 1.1 | Structured, Semi-Structured, and Unstructured Data |
+| Lab 1.2 | Why Databases vs. Spreadsheets & Flat Files |
+| Lab 1.3 | Transactions and ACID in Plain Terms |
+| Lab 1.4 | Benchmark: CSV Linear Scan vs. Indexed SQLite Lookup |
+| Lab 1.5 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations
