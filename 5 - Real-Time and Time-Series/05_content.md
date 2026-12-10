@@ -25,6 +25,17 @@ By the end of this module, you will be able to:
 | 5.4 | Offline IoT telemetry downsampling demo (`NumPy` + `SQLite`) |
 | 5.5 | Time-series compression & high-cardinality tag pitfalls |
 
+
+### Notebook Lab Map
+
+The notebook (`05_real_time_and_time_series.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 5.1 | Interactive Telemetry Downsampling & Spike Detector |
+| Lab 5.2 | Real-Time & Time-Series Landscape |
+| Lab 5.3 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations

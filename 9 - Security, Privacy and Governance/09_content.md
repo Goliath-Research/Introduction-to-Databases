@@ -25,6 +25,18 @@ By the end of this module, you will be able to:
 | 9.3 | Backups, RPO/RTO targets, PITR, and restore verification |
 | 9.4 | Regulatory overview: HIPAA, FERPA, GDPR, and PCI-DSS |
 
+
+### Notebook Lab Map
+
+The notebook (`09_security_privacy_and_governance.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 9.1 | Least-Privilege Role & Column Masking Demo |
+| Lab 9.2 | Online Backup & Restore Integrity Check |
+| Lab 9.3 | Compliance Quick Reference: HIPAA, FERPA, GDPR & PCI-DSS |
+| Lab 9.4 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations

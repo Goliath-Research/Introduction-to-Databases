@@ -35,7 +35,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 9.1 Least-Privilege Role & Column Masking Demo
+    ## Lab 9.1 Least-Privilege Role & Column Masking Demo
 
     Switch roles below to see how an access boundary projects only the columns a caller's job requires:
     """)
@@ -115,7 +115,7 @@ def _(mo, role_choice, sqlite3):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 9.2 Online Backup & Restore Integrity Check
+    ## Lab 9.2 Online Backup & Restore Integrity Check
 
     A backup is only trustworthy once restored and checked. Below, SQLite copies a live in-memory database to an independent target connection and runs `PRAGMA integrity_check`:
     """)
@@ -148,7 +148,7 @@ def _(mo, sqlite3):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 9.3 Compliance Quick Reference: HIPAA, FERPA, GDPR & PCI-DSS
+    ## Lab 9.3 Compliance Quick Reference: HIPAA, FERPA, GDPR & PCI-DSS
 
     | Standard | Protected Scope | Key Database Controls |
     | --- | --- | --- |
@@ -163,7 +163,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 9.4 Concept Check
+    ## Lab 9.4 Concept Check
     """)
     return
 
@@ -229,7 +229,15 @@ def _(m9_q1, m9_q2, mo):
             )
         )
 
-    mo.vstack(_checks)
+    _correct = sum([m9_q1.value == "least_priv", m9_q2.value == "test_restore"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_checks, _score])
     return
 
 

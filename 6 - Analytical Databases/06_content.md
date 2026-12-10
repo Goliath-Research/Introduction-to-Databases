@@ -25,6 +25,17 @@ By the end of this module, you will be able to:
 | 6.4 | Offline DuckDB + Parquet runnable demonstration |
 | 6.5 | Lakehouse formats (`Apache Iceberg`, `Delta Lake`) & track preview |
 
+
+### Notebook Lab Map
+
+The notebook (`06_analytical_databases.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 6.1 | Offline Benchmark: CSV vs. Parquet Size & SQLite (Row) vs. DuckDB (Columnar) |
+| Lab 6.2 | OLTP vs. OLAP & Cloud Warehouse Landscape |
+| Lab 6.3 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations

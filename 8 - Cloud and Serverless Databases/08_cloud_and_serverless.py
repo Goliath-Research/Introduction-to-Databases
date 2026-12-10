@@ -31,7 +31,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 8.1 Interactive Hosting & Cost Model Decision Matrix
+    ## Lab 8.1 Interactive Hosting & Cost Model Decision Matrix
 
     Adjust your workload profile below to score three deployment models offline: **Self-Hosted**, **Managed Provisioned Cloud**, and **Serverless Branching (Neon)**.
     """)
@@ -135,7 +135,7 @@ def _(mo, needs_branching, ops_team, strict_onprem, traffic_pattern):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 8.2 Provisioned vs. Serverless Monthly Cost Break-Even Estimator
+    ## Lab 8.2 Provisioned vs. Serverless Monthly Cost Break-Even Estimator
 
     Serverless billing charges a higher rate *per active compute hour* (e.g., `$0.35/hr`) while scaling to zero when idle; provisioned instances charge a lower hourly rate *for all 730 hours/month* (e.g., `$0.20/hr`). Slide **Active compute hours per day** below to see where always-on provisioned becomes cheaper:
     """)
@@ -195,7 +195,7 @@ def _(active_hours_per_day, mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 8.3 Summary Decision Matrix
+    ## Lab 8.3 Summary Decision Matrix
 
     | Criterion | Self-Hosted | Managed Provisioned | Serverless + Branching (`Neon`) |
     | --- | --- | --- | --- |
@@ -210,7 +210,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 8.4 Concept Check
+    ## Lab 8.4 Concept Check
     """)
     return
 
@@ -276,7 +276,15 @@ def _(m8_q1, m8_q2, mo):
             )
         )
 
-    mo.vstack(_checks)
+    _correct = sum([m8_q1.value == "provisioned", m8_q2.value == "cow"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_checks, _score])
     return
 
 

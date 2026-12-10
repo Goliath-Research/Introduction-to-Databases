@@ -26,6 +26,18 @@ By the end of this module, you will be able to:
 | 8.4 | Interactive workload & hosting decision matrix |
 | 8.5 | Scale & architecture inflection points |
 
+
+### Notebook Lab Map
+
+The notebook (`08_cloud_and_serverless.py`) numbers its hands-on sections as **Labs** so they are not confused with the reading sections above:
+
+| Notebook Section | Lab Topic |
+| --- | --- |
+| Lab 8.1 | Interactive Hosting & Cost Model Decision Matrix |
+| Lab 8.2 | Provisioned vs. Serverless Monthly Cost Break-Even Estimator |
+| Lab 8.3 | Summary Decision Matrix |
+| Lab 8.4 | Concept Check |
+
 ---
 
 ## Detailed Section Explanations

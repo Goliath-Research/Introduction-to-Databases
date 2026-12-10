@@ -34,7 +34,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 6.1 Offline Benchmark: CSV vs. Parquet Size & SQLite (Row) vs. DuckDB (Columnar)
+    ## Lab 6.1 Offline Benchmark: CSV vs. Parquet Size & SQLite (Row) vs. DuckDB (Columnar)
 
     Choose a synthetic dataset size below. DuckDB exports the exact same generated table to **uncompressed CSV** and **compressed Parquet**, then we compare **file size** and **aggregation runtime** between row-oriented SQLite and columnar DuckDB over Parquet.
     """)
@@ -83,19 +83,35 @@ def _(Path, duckdb, mo, perf_counter, row_scale, sqlite3, tempfile):
             _parquet_bytes = _parquet_path.stat().st_size
             _csv_bytes = _csv_path.stat().st_size
 
-            _t0 = perf_counter()
-            _duck_summary = _con.execute(
-                f"""
+            _runs = 5  # repeat each query and report the median, since single timings are noisy
+
+            def _median_ms(fn):
+                _times = []
+                for _ in range(_runs):
+                    _start = perf_counter()
+                    _result = fn()
+                    _times.append((perf_counter() - _start) * 1000.0)
+                return _result, round(sorted(_times)[_runs // 2], 2)
+
+            _agg_sql = """
                 SELECT category,
                        COUNT(*) AS line_count,
                        SUM(qty) AS total_units,
                        SUM(CAST(qty AS BIGINT) * unit_cents) AS total_cents
-                FROM read_parquet('{_parquet_path.as_posix()}')
+                FROM {source}
                 GROUP BY category
                 ORDER BY total_cents DESC;
-                """
-            ).fetchall()
-            _duck_ms = round((perf_counter() - _t0) * 1000.0, 2)
+            """
+            _duck_summary, _duck_ms = _median_ms(
+                lambda: _con.execute(
+                    _agg_sql.format(source=f"read_parquet('{_parquet_path.as_posix()}')")
+                ).fetchall()
+            )
+            _, _duck_csv_ms = _median_ms(
+                lambda: _con.execute(
+                    _agg_sql.format(source=f"read_csv('{_csv_path.as_posix()}', header = true)")
+                ).fetchall()
+            )
 
             _rows_for_sqlite = _con.execute(
                 "SELECT line_id, category, qty, unit_cents, notes FROM lines;"
@@ -109,38 +125,29 @@ def _(Path, duckdb, mo, perf_counter, row_scale, sqlite3, tempfile):
             _scon.executemany("INSERT INTO lines VALUES (?, ?, ?, ?, ?);", _rows_for_sqlite)
             _scon.commit()
 
-            _t1 = perf_counter()
-            _scon.execute(
-                """
-                SELECT category,
-                       COUNT(*) AS line_count,
-                       SUM(qty) AS total_units,
-                       SUM(qty * unit_cents) AS total_cents
-                FROM lines
-                GROUP BY category
-                ORDER BY total_cents DESC;
-                """
-            ).fetchall()
-            _sqlite_ms = round((perf_counter() - _t1) * 1000.0, 2)
+            _, _sqlite_ms = _median_ms(
+                lambda: _scon.execute(_agg_sql.format(source="lines")).fetchall()
+            )
+            _sqlite_bytes = _sqlite_path.stat().st_size
         finally:
             _scon.close()
 
     _ratio = round(_csv_bytes / max(_parquet_bytes, 1), 1)
     _bench_rows = [
         {
-            "Engine / Format": "CSV (Uncompressed Row Text)",
+            "Engine / Format": "DuckDB over CSV (Uncompressed Row Text)",
             "Size on Temp Disk": f"{_csv_bytes:,} bytes",
-            "Aggregation Runtime (ms)": "n/a (not indexed)",
+            "Median Aggregation (ms)": f"{_duck_csv_ms} ms (re-parses text every query)",
         },
         {
             "Engine / Format": "SQLite (Row-Oriented Table)",
-            "Size on Temp Disk": "Row pages on disk",
-            "Aggregation Runtime (ms)": f"{_sqlite_ms} ms",
+            "Size on Temp Disk": f"{_sqlite_bytes:,} bytes",
+            "Median Aggregation (ms)": f"{_sqlite_ms} ms",
         },
         {
             "Engine / Format": "DuckDB over Apache Parquet (Columnar)",
             "Size on Temp Disk": f"{_parquet_bytes:,} bytes ({_ratio}x smaller than CSV)",
-            "Aggregation Runtime (ms)": f"{_duck_ms} ms",
+            "Median Aggregation (ms)": f"{_duck_ms} ms",
         },
     ]
 
@@ -154,13 +161,18 @@ def _(Path, duckdb, mo, perf_counter, row_scale, sqlite3, tempfile):
         for r in _duck_summary
     ]
 
+    _fastest = min(
+        [("DuckDB over Parquet", _duck_ms), ("DuckDB over CSV", _duck_csv_ms), ("SQLite", _sqlite_ms)],
+        key=lambda pair: pair[1],
+    )[0]
     mo.vstack([
         mo.callout(
             mo.md(
-                f"Over **{_n:,} synthetic rows**: Parquet used **{_parquet_bytes:,} bytes** vs. **{_csv_bytes:,} bytes** for CSV (**{_ratio}x** smaller). "
-                f"Aggregation took **{_duck_ms} ms** in DuckDB vs. **{_sqlite_ms} ms** in row-oriented SQLite."
+                f"Over **{_n:,} synthetic rows** ({_runs} runs each, median shown): Parquet used **{_parquet_bytes:,} bytes** vs. **{_csv_bytes:,} bytes** for CSV (**{_ratio}x** smaller). "
+                f"Aggregation took **{_duck_ms} ms** in DuckDB over Parquet, **{_duck_csv_ms} ms** in DuckDB over CSV, and **{_sqlite_ms} ms** in row-oriented SQLite. "
+                f"Fastest on this run: **{_fastest}**. At these small sizes results can vary between runs; columnar advantages grow with more rows and wider tables."
             ),
-            kind="success",
+            kind="info",
         ),
         mo.ui.table(_bench_rows, selection=None),
         mo.md("### Aggregated Output by Category"),
@@ -172,7 +184,7 @@ def _(Path, duckdb, mo, perf_counter, row_scale, sqlite3, tempfile):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 6.2 OLTP vs. OLAP & Cloud Warehouse Landscape
+    ## Lab 6.2 OLTP vs. OLAP & Cloud Warehouse Landscape
 
     | Engine | Placement | Pricing / Ops Model | Best Fit |
     | --- | --- | --- | --- |
@@ -186,7 +198,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## 6.3 Concept Check
+    ## Lab 6.3 Concept Check
     """)
     return
 
@@ -252,7 +264,15 @@ def _(m6_q1, m6_q2, mo):
             )
         )
 
-    mo.vstack(_checks)
+    _correct = sum([m6_q1.value == "columnar", m6_q2.value == "isolation"])
+    _score = mo.callout(
+        mo.md(
+            f"**Concept check score: {_correct} / 2**. Record this score for the Module 1, 3–9 "
+            "concept-check component of the course rubric (see the README)."
+        ),
+        kind="success" if _correct == 2 else "neutral",
+    )
+    mo.vstack([*_checks, _score])
     return
 
 

@@ -32,7 +32,7 @@ flowchart LR
 | Module | Directory & Files | Est. Hours | Focus |
 | :---: | :--- | :---: | :--- |
 | **1** | [`1 - Data Fundamentals/`](1%20-%20Data%20Fundamentals/01_content.md) · `01_data_fundamentals.py` | 1.0 | Structured, semi-structured, and unstructured data; why databases beat flat files (with CSV vs. indexed SQLite benchmark); ACID transactions & concept check |
-| **2** | [`2 - Relational Databases/`](2%20-%20Relational%20Databases/02_content.md) · `02_relational_databases.py` | 2.0 | Tables, keys, relationships; tour of Oracle, SQL Server, MySQL/MariaDB, PostgreSQL, SQLite (and Sybase history); ~1.25 hours of checked read-only SQL (`SELECT`, filtering, aggregation, joins) in SQLite |
+| **2** | [`2 - Relational Databases/`](2%20-%20Relational%20Databases/02_content.md) · `02_relational_databases.py` | 2.0 | Tables, keys, relationships; tour of Oracle, SQL Server, MySQL/MariaDB, PostgreSQL, SQLite (and Sybase history); ~1.25 hours of read-only SQL in SQLite: nine auto-checked exercises (`SELECT`, `DISTINCT`, filtering, `NULL` logic, `AND`/`OR` precedence, aggregation, `INNER`/`LEFT JOIN`) graded against a hidden second dataset |
 | **3** | [`3 - NoSQL Families/`](3%20-%20NoSQL%20Families/03_content.md) · `03_nosql_families.py` | 1.25 | Document (MongoDB, Azure Cosmos DB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j), full-text search (Elasticsearch/OpenSearch/Meilisearch); CAP theorem, quorum calculator (`W + R > N`), and when NoSQL is the wrong fit |
 | **4** | [`4 - Object-Oriented and Multi-Model Databases/`](4%20-%20Object-Oriented%20and%20Multi-Model%20Databases/04_content.md) · `04_object_oriented_and_multi_model.py` | 0.75 | Object databases, why ORMs (such as SQLAlchemy) mostly replaced them, polyglot persistence tax, and modern multi-model engines (PostgreSQL and Azure Cosmos DB) |
 | **5** | [`5 - Real-Time and Time-Series/`](5%20-%20Real-Time%20and%20Time-Series/05_content.md) · `05_real_time_and_time_series.py` | 1.0 | Firebase Realtime Database, InfluxDB, TimescaleDB; in-memory state, compression, high-cardinality tag pitfalls, and IoT downsampling |
@@ -92,9 +92,11 @@ Introduction-to-Databases/
 
 | Component | Weight | Deliverable & Evaluation Criteria |
 | :--- | :---: | :--- |
-| **Interactive Concept Labs & Checks (Modules 1, 3–9)** | **40%** | Completion of interactive Marimo notebook explorations, benchmarks, and graded concept checks. |
-| **Read-Only SQL Lab (Module 2)** | **25%** | Accurate SQL queries (`SELECT`, filtering, aggregations, and joins) passing all automated exercise checks over the synthetic SQLite schema. |
+| **Interactive Concept Labs & Checks (Modules 1, 3–9)** | **40%** | Completion of interactive Marimo notebook explorations and benchmarks, plus the self-scored concept check at the end of each module (each notebook displays a score out of 2). |
+| **Read-Only SQL Lab (Module 2)** | **25%** | Nine SQL exercises (`SELECT`, filtering, `NULL` logic, aggregations, and joins), each auto-checked against the visible sample data and a hidden second dataset so only correct query logic passes. |
 | **Capstone Architecture Selection (Module 10)** | **35%** | Written justification of primary engine, supporting store, hosting model, consistency/backup posture, and trade-offs exported via the four-scenario Capstone brief. |
+
+> **How scores are recorded:** The notebooks run locally and do not report results to a server, so there is no automatic gradebook. Learners record their Module 2 pass count and per-module concept-check scores as they go. Instructors running a cohort should collect those scores together with the exported Module 10 Capstone brief, which is the primary graded artifact.
 
 ---
 
@@ -103,7 +105,7 @@ Introduction-to-Databases/
 Install dependencies in a Python 3.11+ virtual environment from the repository root, then launch any module notebook with Marimo:
 
 ```bash
-pip install -e .
+pip install -e ".[dev]"
 marimo edit "1 - Data Fundamentals/01_data_fundamentals.py"
 ```
 
